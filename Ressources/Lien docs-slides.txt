@@ -1,0 +1,6 @@
+https://docs.google.com/document/d/1TbPkzw8o2Mtqck_C_yVqyDKRG4PgCnwdMtyn8kvmNIs/edit?usp=sharing
+
+lien fourni par mme hazar as a resource: https://encord.com/blog/top-multimodal-models/
+
+https://huggingface.co/docs/transformers/en/model_doc/wav2vec2
+https://huggingface.co/docs/transformers/en/model_doc/openai-gpt

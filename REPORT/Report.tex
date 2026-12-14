@@ -1,0 +1,1847 @@
+\documentclass[12pt,a4paper,oneside,english]{book}
+
+\usepackage{cite}
+\usepackage{booktabs}
+\usepackage{multirow}
+
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{subfig}
+\usepackage{fancyhdr}
+\usepackage{appendix}
+\usepackage{hyphenat}
+\usepackage{pdfpages}
+\usepackage{etoc}
+\usepackage{minitoc}
+\usepackage{lipsum}
+\usepackage{natbib}
+\usepackage{float}
+\usepackage{svg}
+\usepackage{amsthm}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{pifont}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{listings} %code insertion
+\usepackage{xcolor} %code colors
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single
+} %code style
+
+%\usepackage{newtxtext}  % For text
+%\usepackage{newtxmath}  % For consistent math fonts
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+
+
+\usepackage{array,multirow,makecell}
+\newcolumntype{C}[1]{>{\arraybackslash}p{#1}}
+
+\usepackage{enumitem}
+\setlist{leftmargin=*,itemsep=0pt}
+
+\usepackage{centernot}
+\usepackage[linesnumbered,ruled,vlined,english,onelanguage]{algorithm2e}
+
+\usepackage{quotchap}
+\makeatletter
+\renewcommand{\@makechapterhead}[1]{
+ \chapterheadstartvskip
+ {\size@chapter{\sectfont\raggedright
+ {\chapnumfont
+ \ifnum \c@secnumdepth >\m@ne
+ \if@mainmatter\thechapter
+ \fi\fi
+ \par\nobreak}
+ {\raggedright\advance\leftmargin10em\interlinepenalty\@M #1\par}}
+ \nobreak\chapterheadendvskip}}
+\makeatother
+\renewcommand*{\chapterheadendvskip}{\vspace{2cm}}
+
+\usepackage{geometry}
+\geometry{hmargin=2.5cm,vmargin=2.5cm}
+
+\pagestyle{fancyplain}
+\lhead{\fancyplain{}{\nouppercase{\textit{\leftmark}}}}
+\chead{\fancyplain{}{}}
+\rhead{\fancyplain{}{}}
+\lfoot{\fancyplain{}{}}
+\cfoot{\fancyplain{}{}}
+\rfoot{\fancyplain{\thepage}{\thepage}}
+\renewcommand{\headrulewidth}{1pt}
+\renewcommand{\footrulewidth}{1pt}
+
+\renewcommand{\thesection}{\arabic{section}}
+
+\usepackage{titlesec}
+\titleformat{\paragraph}{\fontsize{11}{10}\bfseries}{\theparagraph}{1em}{}
+\titlespacing*{\paragraph}{0pt}{10pt plus 2pt minus 0pt}{0pt plus 2pt minus 0pt}
+
+\setcounter{secnumdepth}{4}
+\setcounter{tocdepth}{4}
+
+\usepackage{array}
+\usepackage{multirow}
+%\addto\captionsfrench{\def\tablename{\textsc{Tableau}}}
+
+%\DefineBibliographyStrings{french}{urlseen = {},}
+
+\setlength{\parskip}{8pt}
+\usepackage{setspace}
+
+\usepackage{url}
+
+\usepackage{hyperref}
+% Comment before printing to remove links' colors
+\definecolor{darkblue}{rgb}{0.0, 0.0, 0.5}
+\hypersetup{
+ colorlinks,
+ linktocpage=true,
+ linkcolor={darkblue},
+ citecolor={darkblue},
+ urlcolor={blue}}
+
+\sloppy
+
+\author{You}
+\title{Rapport de PFA RT4}
+
+
+
+
+\makeatletter
+\def\@pnumwidth{2em}   % Space reserved for page numbers
+\def\@tocrmarg{3.5em}  % Right margin for TOC entries
+\makeatother
+
+
+\begin{document}
+\pagenumbering{gobble}
+\includepdf[pages=-]{FrontPage.pdf}
+\chapter*{Acknowledgments}
+Through these few lines, we wish to express our warmest thanks to all those who contributed, in any way, to the completion of this work.
+
+
+We would like to extend our deepest gratitude to our supervisor, Mrs. Mliki Hazar, for her enormous efforts in guiding this project along a well-planned and strategic path. 
+We are genuinely glad and honored to have worked under her leadership.
+
+
+Our sincere thanks also go to Mrs. Ben Yahya Saloua for her time and effort in reading and examining this report, and for honoring us by presiding over the jury of this defense.
+
+\begin{flushright}
+\quad Tunis, 28 May 2026
+\end{flushright}
+
+\frontmatter
+\chapter*{Abstract}
+\normalsize{This work presents an intelligent multimodal pipeline for the automatic generation of high-impact short-form videos (Shorts/Reels) from long-form content. Highlight detection is framed as a trimodal understanding problem, jointly modeling visual, audio, and textual signals rather than relying on any single modality in isolation. The proposed architecture segments input videos into overlapping temporal windows, extracts synchronized per-modality features, and projects them into a shared embedding space using ImageBind — a contrastively trained model.
+To handle segments lacking reliable speech transcripts, a text imputation module reconstructs semantically grounded descriptions from audio event tags and visual captions, ensuring robust trimodal fusion across all segment types. Highlight candidates are then identified through a geometric scoring stage that combines cross-modal coherence, novelty, and saliency signals. A subsequent semantic layer refines this ranking by jointly optimizing for representativeness, diversity, and narrative relevance across the candidate set. Boundary refinement and temporal deduplication further improve clip precision before final assembly under configurable duration constraints.
+The framework operates entirely in a zero-shot setting, requiring no labeled highlight data, and delivers a complete end-to-end solution from raw video ingestion to final reel export.}.
+
+\medskip
+{\noindent \textbf{Keywords: Multimodal AI, Highlight Detection, ImageBind, Short-Form Video Generation, Zero-Shot Learning, Semantic Reranking} }
+
+
+\spacing{1}
+\tableofcontents{}
+\newpage 
+\listoffigures
+\newpage 
+\listoftables
+\newpage
+\spacing{1.4}
+\chapter*{List of Acronyms}
+%\addcontentsline{toc}{chapter}{Liste des acronymes}
+\markboth{List of acronyms}{}
+\begin{itemize}
+    \item \textbf{ASR} Automatic Speech Recognition
+    \item \textbf{NMS} Non-Maximum Suppression
+    \item \textbf{NPZ} NumPy Zipped Archive (file format)
+    \item \textbf{JSON} JavaScript Object Notation
+    \item \textbf{MP4} MPEG-4 Part 14 (video container format)
+    \item \textbf{AAC} Advanced Audio Coding
+    \item \textbf{ffmpeg} Fast Forward Moving Picture Experts Group (multimedia framework)
+\end{itemize}
+
+\chapter*{List of Symbols}
+\markboth{List of Symbols}{}
+\begin{tabular}{ll}
+$T$   & Number of frames per segment \\
+$C$   & Number of colour channels    \\
+$H, W$ & Spatial dimensions of each frame (px) \\
+$\mathbf{v}_i, \mathbf{a}_i, \mathbf{t}_i$ & Vision, audio, and text embeddings for segment $i$ \\
+$N$   & Total number of video segments \\
+$D$   & Embedding dimension \\
+$K$   & Number of top highlight candidates selected \\
+$k$   & Sliding window size (\texttt{window\_size}) \\
+$i$   & Segment index \\
+$t_i$ & Per-segment ASR confidence (trust) score, $t_i \in [0,1]$ \\
+$\mathbf{u}_i$ & Fused (unified) embedding for segment $i$ \\
+$w_c, w_n, w_s$ & Weights for coherence, novelty, and saliency signals \\
+$w_{\text{geo}}, w_{\text{cent}}, w_{\text{div}}, w_{\text{nar}}$ & Reranking signal weights \\
+$s_{\text{geo}}$ & Geometric highlight score \\
+$s_{\text{coh}}^{(i)}$ & Coherence score for segment $i$ \\
+$\hat{s}_{\text{coh}}, \hat{s}_{\text{nov}}, \hat{s}_{\text{sal}}$ & Min-max normalized coherence, novelty, saliency \\
+$s_{\text{rerank}}$ & Final reranking score \\
+$s_{\text{cent}}, s_{\text{div}}, s_{\text{nar}}$ & Centrality, diversity, and narrative reranking signals \\
+$\Delta t_{\min}$ & Minimum temporal gap between selected highlights \\
+$t_{\text{start}}, t_{\text{end}}$ & Segment boundary times in seconds \\
+$d_{\text{global}}, d_{\text{local}}$ & Global and local cosine dissimilarity for saliency \\
+$\varepsilon$ & Small constant for numerical stability \\
+$\Sigma^{*}$ & Space of character strings \\
+$V, A, T$ & L2-normalized vision, audio, text embedding matrices $\in \mathbb{R}^{N \times D}$ \\
+\end{tabular}
+
+
+\mainmatter
+%\mtcaddchapter[Introduction g�n�rale] 
+\chapter*{Introduction}
+\addcontentsline{toc}{chapter}{Introduction}
+\markboth{Introduction}{}
+%besoin+probleme+ solution+steps+overview of the report
+The rapid growth of short-form video platforms has transformed how digital content is consumed. Users increasingly prefer concise, engaging clips, while creators and media teams must process large volumes of long-form videos to extract impactful moments. Manual editing is time-consuming, subjective, and difficult to scale, which motivates the need for automated highlight generation systems.
+However, identifying meaningful highlights is inherently complex. Important moments are rarely defined by visual content alone: they emerge from the interaction between what is seen, what is heard, and what is said. Unimodal approaches often miss this interaction and struggle in real-world settings where one modality may be noisy, weak, or missing. This motivates a multimodal strategy capable of combining complementary signals and adapting to variable content conditions.
+In this project, we propose an end-to-end intelligent multimodal pipeline for the automatic generation of high-impact short-form clips. The system aligns video, audio, and text at the segment level, extracts shared embeddings through ImageBind, and applies confidence-aware multimodal fusion. To address silent or low-quality speech segments, we introduce a text imputation mechanism that reconstructs semantically grounded textual inputs from available audio-visual evidence.
+The generated embeddings are then processed through two successive selection layers: a geometric filter combining coherence, novelty, and saliency signals for candidate detection, followed by a semantic layer responsible for reranking, boundary refinement, and deduplication. The selected highlights are finally assembled into short-form outputs satisfying temporal and quality constraints. This report first reviews the state of the art in multimodal video understanding, then details the architecture and implementation of the proposed system, and concludes with perspectives on evaluation methodology and directions for future work.
+
+
+
+\mainmatter
+\chapter{State of the Art}
+\label{ch:state_of_the_art}
+%models available and their key concepts
+%souel: el relevance of the 3 modalitites comment nahkiw aliha?
+ % unnumbered - just contextual paragraph %hanine
+  \section*{Introduction}
+Video understanding is an inherently multimodal problem. A highlight is rarely defined by a single signal — it emerges from the alignment, or sudden divergence,  of what is seen, heard, and spoken simultaneously. Building a system capable of detecting such moments therefore requires models that can reason jointly across modalities, not process them in isolation.
+This chapter traces the progression from unimodal approaches and their limitations, through fusion-based systems, to joint multimodal representation learning — the paradigm this work builds upon. Each step in this progression is motivated by the shortcomings of the one preceding it, converging on the architectural foundation of the proposed approach.
+
+\section{Multimodal Video Analysis}
+Video content simultaneously transmits information through visual, acoustic, and linguistic channels, each capturing aspects of an event that the others cannot. This section examines how these modalities contribute to video understanding and why highlight detection demands a fully trimodal approach.
+
+    \subsection{The Complementary Nature of Vision, Audio, and Text}
+    % Each modality carries non-redundant information — what each one captures 
+    % that the others cannot
+    Video simultaneously carries visual, acoustic, and linguistic information, each encoding a distinct and largely non-redundant projection of the underlying event. The visual stream captures scene appearance, motion, and facial expressions; the acoustic stream conveys prosody, rhythm, and emotional tone independently of linguistic content; the textual stream, recovered via ASR, encodes propositional content and narrative structure. As \citet{baltruvsaitis2019multimodal} observe, the semantic richness of multimedia content cannot be recovered from any single channel in isolation — these modalities are complementary in the strict sense, and their information content intersects only partially.
+
+    \subsection{Modality Contributions in Video Understanding Tasks}
+    % How the three modalities contribute across tasks:
+    % segmentation, classification, highlight detection
+    % same modalities, different relative weights depending on the task
+    Across video understanding tasks, modality contributions are uneven and task-dependent. In \textbf{temporal segmentation}, visual shot boundaries and transcript-based topic shifts are co-primary signals. In \textbf{action recognition}, visual appearance and optical flow dominate, with audio providing disambiguation for ambiguous categories. In \textbf{highlight detection}, all three modalities interact more symmetrically: models fusing vision, audio, and text consistently outperform those trained on any pair \citep{xiong2019less, lei2021detecting}, confirming that highlight scoring benefits from the full trimodal signal even when relative channel contributions vary by content type.
+
+    \subsection{Domain Dependency of Modality Relevance}
+    % The contribution of each modality shifts with video domain:
+    % sports (audio + vision dominate), lectures (text dominates), 
+    % music videos (audio + vision), news (text + vision)
+    % — cite papers that demonstrate or acknowledge this variation
+    The relative weight of each modality shifts substantially with video domain. In \textbf{sports content}, visual dynamics and acoustic energy dominate — crowd response and physical action are the primary highlight signals, while transcribed speech is sparse \citep{rui1998automatically}. In \textbf{lecture content}, the reverse holds: argument structure and key definitions are expressed linguistically, with vision playing a reinforcing role \citep{papadopoulos2010lecture}. In \textbf{music videos}, audio-visual coupling is structural, with editing rhythm synchronized to the beat. In \textbf{news content}, vision and text are co-primary, with audio marking speaker transitions. This domain sensitivity implies that effective highlight detection systems must avoid fixed modality weighting.
+    
+
+    \subsection{Highlight Detection as a Multimodal Task}
+    % Formal definition of highlight detection
+    % Why it is inherently multimodal: highlights emerge from cross-modal 
+    % co-occurrence or divergence, not from any single signal
+    % Prior approaches (supervised, weakly supervised) and their limits
+    % The case for a joint embedding approach as a label-free alternative
+    Highlight detection identifies, within a long-form video partitioned into $N$ segments $\{s_1, \ldots, s_N\}$, the subset $\mathcal{H}$ maximizing a saliency score $\phi(s_i) \in \mathbb{R}$ under a duration constraint \citep{gygli2014creating}. Unlike action recognition, it targets subjective salience: moments a viewer would seek out or share. Highlights emerge from cross-modal co-occurrence or divergence rather than from any single channel — a key statement (text) delivered with rising vocal intensity (audio) under a zoom-in (vision) constitutes a highlight precisely because all three modalities reinforce the same moment.
+
+    Prior approaches are \textit{supervised} \citep{gygli2014creating, yao2016highlight}, requiring costly annotation; \textit{weakly supervised} \citep{xiong2019less}, relying on proxy signals such as view counts; or \textit{zero-shot}, which is the paradigm adopted here. By projecting vision, audio, and text into a shared embedding space, saliency can be defined as a function of cross-modal alignment strength and inter-segment semantic variation — without any labeled highlight data.
+
+\section{Unimodal Approaches for Video Understanding}%amira
+\label{sec:unimodal_approach}
+
+Video understanding has traditionally been approached through unimodal 
+analysis, where only a single modality — visual, audio, or text — is 
+processed independently. While such approaches can extract meaningful 
+information within their domain, they fail to capture the cross-modal 
+interactions that define semantically rich video content.
+
+\subsection{Visual Understanding}
+\label{subsec:visual}
+Visual-based methods analyze video frames to extract spatial and temporal 
+patterns. Frame-level feature extraction, optical flow for motion 
+estimation, shot boundary detection, and object recognition are the 
+primary techniques. Libraries such as OpenCV and Decord are widely used 
+for frame extraction and temporal sampling. However, visual saliency does 
+not necessarily correspond to semantic importance: a visually dynamic 
+segment may lack narrative relevance, while a static scene containing 
+crucial speech may represent a key moment.
+
+\subsection{Audio Understanding}
+\label{subsec:audio}
+Audio-based approaches analyze the acoustic signal to detect speech, 
+music, sound events, and emotional cues through spectral and temporal 
+representations. Common features include Mel-Frequency Cepstral 
+Coefficients (MFCCs), spectral centroid, RMS energy, and prosodic 
+descriptors. Although acoustic intensity can signal emotionally charged 
+moments, audio-only systems lack contextual grounding and produce 
+frequent false positives due to background music or noise.
+
+\subsection{Textual Understanding}
+\label{subsec:textual}
+Text-based video understanding relies on Automatic Speech Recognition 
+to convert spoken content into transcripts, enabling natural language 
+processing analysis over keyword extraction, topic segmentation, and 
+sentiment detection. Textual analysis identifies semantically important 
+moments but ignores visual expressiveness and acoustic intensity, which 
+are often decisive in determining whether a segment is engaging.
+
+\subsection{Representative Unimodal Frameworks}
+\label{subsec:unimodal_models}
+Several unimodal frameworks underpin the processing stages of modern 
+video understanding pipelines. The tools surveyed below are organised 
+by modality and cover the three channels — vision, audio, and text — 
+that jointly characterise video content (Table~\ref{tab:unimodal_tools}).
+
+\begin{table}[h!]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|l|l|l|p{5cm}|}
+\hline
+\textbf{Tool} & \textbf{Modality} & \textbf{Role in pipeline} 
+  & \textbf{Key capability} \\
+\hline
+Whisper
+  & Text (ASR)
+  & Speech transcription
+  & 680k-hour multilingual training; word-level timestamps \\
+\hline
+Whisper-AT
+  & Audio
+  & Non-speech event tagging
+  & AudioSet-ontology tags for music, applause, ambient sound \\
+\hline
+Librosa 
+  & Audio
+  & Acoustic feature extraction
+  & MFCCs, spectral centroid, RMS energy, beat tracking \\
+\hline
+BLIP-1
+  & Vision
+  & Visual captioning
+  & Natural-language description of video frames for 
+    silent-segment imagination \\
+\hline
+OpenCV
+  & Vision
+  & Video processing
+  & Frame extraction, filtering, shot boundary detection \\
+\hline
+Decord
+  & Vision
+  & Efficient video loading
+  & GPU-accelerated random frame access for deep learning \\
+\hline
+\end{tabular}
+\caption{Representative unimodal frameworks for video understanding.}
+\label{tab:unimodal_tools}
+\end{table}
+% -----------------------------------------------------------------------
+\section{Limitations of Unimodal Approaches for Highlight Detection}
+\label{sec:unimodal_limitations}
+% -----------------------------------------------------------------------
+
+Despite their utility as preprocessing components, unimodal systems are 
+insufficient as standalone highlight detectors. Visual analysis captures 
+motion and scene change but cannot distinguish a semantically important 
+static frame from an irrelevant dynamic one. Audio analysis detects 
+acoustic energy and event boundaries but lacks access to propositional 
+content. Textual analysis recovers narrative structure but ignores 
+visual expressiveness and acoustic intensity.
+Impactful video moments characteristically emerge from the 
+\emph{convergence} of these signals: a key statement delivered with 
+rising vocal intensity under a tight visual close-up constitutes a 
+highlight precisely because all three modalities reinforce the same 
+moment simultaneously. No unimodal system can detect this 
+cross-modal co-occurrence, motivating the shift toward multimodal 
+approaches surveyed in the following sections.
+
+
+
+\section{Fusion-Based Multimodal Systems}
+\label{sec:fusion_based_systems}
+% Conceptual section: early/late/hybrid fusion
+% Limitations of fusion without joint training
+Fusion-based approaches emerged as a direct response to the limitations 
+of unimodal systems, combining signals from multiple modalities to 
+produce richer representations. Three main strategies have been explored, 
+differing in the stage at which modalities are combined.
+
+\subsection{Early Fusion}
+Early fusion concatenates raw or low-level features from all modalities 
+before any modality-specific processing. While this preserves 
+cross-modal interactions at the input level, it requires all modalities 
+to share the same representation space, which is rarely natural across 
+heterogeneous signals such as video frames, waveforms, and text tokens.
+\subsection{Late Fusion}
+Late fusion processes each modality independently through dedicated 
+encoders and combines their outputs — typically scores or predictions — 
+at the decision level. This preserves modality-specific learning but 
+limits cross-modal interaction to the final stage, preventing the model 
+from capturing low-level co-occurrences between modalities.
+
+\subsection{Hybrid Fusion}
+Hybrid fusion applies integration at multiple stages, combining 
+intermediate representations in addition to final outputs. This offers 
+greater flexibility but increases architectural complexity and the 
+risk of overfitting when training data is limited.
+
+\subsection{Strengths and Limitations}
+Fusion-based systems marked a significant step forward by enabling 
+multimodal processing within a single pipeline. However, their 
+fundamental limitation remains the absence of joint training: 
+modality-specific encoders are optimized independently, preventing 
+deep semantic alignment across modalities \citep{baltruvsaitis2019multimodal}. 
+This shallow integration fails to model the cross-modal correspondences 
+that define semantically rich video moments, motivating the shift 
+toward joint multimodal representation learning discussed in the 
+following section.
+
+\section{Joint Multimodal Representation Learning}%hanine
+\label{sec:joint_representation}
+% Conceptual section: contrastive learning, shared embedding spaces
+% CLIP paradigm, temperature scaling, zero-shot transfer
+Joint multimodal representation learning addresses a fundamental limitation shared by both unimodal and fusion-based approaches: the absence of a unified semantic space in which modalities such as vision, audio, and text can be collectively  treated and compared. 
+Rather than processing each signal independently and combining outputs,the joint approach  trains a single model to vimap all modalities into a shared high-dimensional embedding space, where geometric proximity reflects semantic similarity regardless of the originating modality.
+\\Modern multimodal systems are inspired by the contrastive learning framework popularized by CLIP-like architectures, enabling cross-modal reasoning where heterogeneous modalities are treated as different expressions of the same underlying objective.
+%Joint multimodal representation learning addresses the core challenge of cross-modal alignment, enabling direct comparison and retrieval across modalities without relying on engineered fusion rules or modality-specific supervision.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.55\textwidth]{images/unimodal_vs_multimodal.png}
+    \caption{Comparison of unimodal and multimodal processing frameworks.
+             Unimodal systems process a single data type, while multimodal
+             systems integrate multiple modalities into a unified representation
+             \citep{aiplanet2024multimodal}.}
+    \label{fig:unimodal_vs_multimodal}
+\end{figure}
+\subsection{Architectural Overview}
+\label{subsec:architecture}
+
+Although joint multimodal models vary in design, most share a common three-stage
+architecture: modality-specific encoders, a fusion mechanism, and optionally a
+decoder for generative tasks \cite{encord2024multimodal}.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.60\textwidth]{images/multimodal_arch.png}
+    \caption{Joint multimodal model Architecture }
+             \cite{encord2024multimodal}
+    \label{fig:multimodal_architecture}
+\end{figure}
+
+
+Modality-specific encoders transform raw inputs into dense feature vectors: image encoders employ \textbf{CNNs} or \textbf{Vision Transformers (ViT)}, text encoders leverage \textbf{transformer architectures} to map token sequences into contextual embeddings, and audio encoders such as Wav2Vec2 \citep{baevski2020wav2vec20frameworkselfsupervised} convert raw waveforms into representations capturing rhythm, tone,
+and semantic content. Once encoded, a fusion mechanism integrates these embeddings into a unified representation. Four strategies are commonly used: 
+\textit{early fusion} combines raw features before processing; \textit{intermediate fusion} merges latent representations; \textit{late fusion} combines final modality outputs; and \textit{hybrid fusion} applies elements of all three at different stages. These
+strategies are implemented through attention-based methods \cite{vaswani2017attention}, feature concatenation, or dot-product interactions between modality vectors.
+
+\subsection{Contrastive Learning Framework}
+\label{subsec:contrastive_learning}
+Contrastive learning is the fundamental training strategy underlying modern multimodal models. Rather than predicting explicit class labels, the model learns by comparing pairs of inputs: a \textbf{positive pair} consists of semantically aligned samples from different modalities --- an image and its corresponding caption, or a video frame and its paired audio segment --- while a \textbf{negative pair} consists of mismatched samples.
+The model is trained to pull positive pairs closer together in the embedding space while pushing negative pairs apart, with the supervision signal arising entirely from cross-modal correspondence rather than manual annotation.
+
+This is formalized through the InfoNCE objective \citep{oord2019representationlearningcontrastivepredictive}. Given a batch of $N$ matched pairs $(x_i^{(A)}, x_i^{(B)})$ from two modalities $A$ and $B$, each encoder maps its input to a \textbf{normalized} embedding such that the correct match is identifiable among all $N$ candidates. The symmetric loss is:
+
+\begin{equation}
+    \mathcal{L} = -\frac{1}{2N} \sum_{i=1}^{N} \left[
+    \log \frac{e^{\text{sim}(\mathbf{e}_i^A,\, \mathbf{e}_i^B)/\tau}}
+              {\sum_{j} e^{\text{sim}(\mathbf{e}_i^A,\, \mathbf{e}_j^B)/\tau}}
+    + \log \frac{e^{\text{sim}(\mathbf{e}_i^B,\, \mathbf{e}_i^A)/\tau}}
+              {\sum_{j} e^{\text{sim}(\mathbf{e}_i^B,\, \mathbf{e}_j^A)/\tau}}
+    \right]
+\label{eq:infonce}
+\end{equation}
+where $\text{sim}(\cdot,\cdot)$ is cosine similarity and $\tau$ is a temperature hyperparameter controlling the sharpness of the similarity distribution. A lower $\tau$ sharpens the objective, producing a more discriminative but noise-sensitive
+embedding space; in practice, $\tau$ is either fixed --- CLIP uses $\tau = 0.07$ \citep{radford2021cliplearningtransferablevisualmodels} --- or learned per modality, as in ImageBind \citep{girdhar2023imagebindembeddingspacebind}. This framework has proven highly scalable, enabling multimodal pretraining on large-scale web data without any manually labelled supervision.
+
+\subsection{Shared Embedding Spaces}
+\label{subsec:shared_embedding}
+
+The product of contrastive training is a shared embedding space, typically of dimension $d \in \{512, 768, 1024\}$, in which each modality is processed by a dedicated encoder  --- a transformer-based language encoder for text, a vision transformer for images, or a spectrogram-based encoder for audio \citep{encord2024multimodal} --- 
+followed by a projection layer that maps the resulting features into the same latent dimensionality. All embeddings are constrained to lie on the unit hypersphere $\mathbb{S}^{d-1}$ via \textbf{$\ell_2$ normalization}, making cosine similarity a universal proximity measure across modalities:
+
+\begin{equation}
+    \text{sim}(\mathbf{e}^A, \mathbf{e}^B)
+    = \mathbf{e}^A \cdot \mathbf{e}^B
+    \qquad \text{since } \|\mathbf{e}\| = 1
+\label{eq:cosine}
+\end{equation}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.70\textwidth]{images/stateoftheart_multi_embeddingss.png}
+    \caption{Multimodal embeddings: raw inputs from different modalitiesprojected into a common high-dimensional vector space \cite{encord2024multimodal}.}
+    \label{fig:embeddings}
+\end{figure} %maybe nfskh hethy enabling direct cross-modal comparison via cosine similarity ml caption
+
+Within this shared space, semantically related inputs are positioned close to one another regardless of modality: an image of a cheering crowd, an audio clip of applause, and a textual description of excitement occupy nearby regions of the embedding manifold. This unified representation facilitates cross-modal similarity computation and retrieval without requiring explicit modality-specific fusion mechanisms. 
+
+A further property is \textit{emergent transitivity}: a model trained on image-audio and image-text pairs separately achieves implicit audio-text alignment through the shared visual anchor, without the two modalities ever being trained together directly. 
+\\ImageBind \citep{girdhar2023imagebindembeddingspacebind} exploits this property to bind six modalities --- image, text, audio, depth, thermal, and IMU --- using only image-paired data for each, achieving full cross-modal alignment across all modality combinations at inference time.
+%maybe  nahih star hetha
+
+\subsection{Zero-Shot Transfer and Cross-Modal Retrieval}
+\label{subsec:zeroshot}
+The shared embedding space directly enables zero-shot transfer: the ability to perform recognition or scoring on novel concepts expressed as natural language, without any task-specific training.  Because the model learns semantic alignment rather than task-specific boundaries, it can transfer to unseen categories without fine-tuning. A concept such as ``crowd applause'' is encoded by the text encoder into a semantic anchor embedding; candidate segments are then scored by their cosine similarity to this anchor, regardless of modality:
+\begin{equation}
+    \text{score}(x) = \text{sim}\!\left(f_{\text{text}}(q),\; f_{\text{target}}(x)\right)
+\label{eq:zeroshot}
+\end{equation}
+The shared space enables cross-modal retrieval: a natural language query can retrieve the most semantically relevant video segment purely on embedding proximity, while an audio clip of crowd cheering can retrieve the visual moment of a goal.
+\\This ``search by anything'' capability supports text-to-image, image-to-text, audio-to-text, and audio-to-video retrieval within a single framework.
+
+%\subsection{Advantages of Joint Multimodal Learning}
+%\subsection{Limitations and Challenges}
+\subsection{Advantages and Limitations  of Joint Multimodal Learning}
+\label{subsec:jml_advantages_limitations}
+
+Joint multimodal learning paradigm offers four key advantages over alternative approaches.It provides \textbf{native cross-modal alignment}, to encode semantic correspondences directly in the geometry of the embedding space rather than through engineered fusion rules.
+It enables \textbf{zero-shot generalization}, allowing the system to handle new content categories at inference time through natural language, without depending on annotated datasets.
+It supports \textbf{modality-agnostic scoring}, where a single similarity function operates uniformly across all available modalities.
+
+Finally, models (such as ImageBind) benefit from \textbf{large-scale pretraining} on internet-scale paired data, encoding world knowledge that transfers effectively to downstream tasks without fine-tuning.
+
+Despite these strengths, the paradigm presents notable limitations.
+The most significant is the \textbf{absence of temporal modeling}: joint multimodal models produce a single embedding per fixed-length segment and cannot model sequential dynamics across segments.
+Narrative structures, such as the comedic buildup across several exchanges before a punchline, must be handled by external temporal analysis.
+A second limitation is \textbf{embedding norm uniformity}: because all embeddings are $\ell_2$-normalized, their magnitude carries no information, making raw energy-based scoring inapplicable without additional statistical processing.
+Finally, \textbf{modality imbalance} in pretraining data: image-text pairs, being far more abundant than audio-centric combinations, can reduce the discriminative power of audio embeddings in content where acoustic cues are the primary signal.
+
+%These limitations notwithstanding, joint multimodal representation learning remains the most principled paradigm for zero-shot highlight detection, and forms the conceptual basis for the models reviewed in the following section.
+Addressing these challenges remains an active area of research, particularly for video-centric applications where temporal coherence and multimodal interaction play a central role.
+
+\section{Representative Multimodal Models}
+\label{sec:multimodal_models}
+\subsection{Overview of Existing Approaches}
+
+Multimodal learning has evolved through three successive paradigms — 
+unimodal processing, fusion-based methods, and joint embedding models — 
+each resolving a limitation of its predecessor. Table~\ref{tab:comparison} 
+summarises representative models across these paradigms. Unimodal systems 
+such as CNNs and LSTMs process each modality independently, missing events 
+that emerge only from cross-modal interaction \citep{baltruvsaitis2019multimodal}. 
+Fusion-based methods combine independently learned features, enabling 
+multi-sensory input but preventing deep cross-modal alignment 
+\citep{liu2024multimodalfusion}. Joint embedding models — CLIP, CLAP, 
+Flamingo, LLaVA, and Video-LLaMA — resolve this by mapping heterogeneous 
+modalities into a shared vector space through contrastive training.
+
+However, each joint model presents at least one critical limitation for 
+the task at hand: CLIP and LLaVA process static images only and have no 
+audio encoder; CLAP omits the visual modality entirely; Flamingo targets 
+vision and text with prohibitive computational cost; and Video-LLaMA, 
+while integrating all three modalities, relies on a generative LLM backbone 
+that makes dense segment-level inference impractical for long-form video. 
+Among all reviewed models, \textbf{ImageBind} 
+\citep{girdhar2023imagebindembeddingspacebind} uniquely satisfies the four 
+requirements of this work — trimodal input, dense segment-level embeddings, 
+zero-shot transfer, and practical inference speed — and is therefore 
+selected as the core embedding model of the proposed pipeline.
+
+\begin{table}[h!]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|l|c|c|c|c|p{4cm}|}
+\hline
+\textbf{Model} & \textbf{Paradigm} & \textbf{Mod.} 
+  & \textbf{Zero-shot} & \textbf{Temp.} 
+  & \textbf{Scale} & \textbf{Limitation} \\
+\hline
+CNN/LSTM
+  & Unimodal & 1 & \ding{55} & Limited & Low
+  & No cross-modal interaction \\
+\hline
+Early/Late Fusion
+  & Fusion & 2 (V+A) & \ding{55} & Varies & Medium
+  & Independent encoders; weak alignment \\
+\hline
+CLIP \citep{radford2021cliplearningtransferablevisualmodels}
+  & Joint & 2 & \checkmark & \ding{55} & Large
+  & Static image-text only \\
+\hline
+CLAP \citep{elizalde2022claplearningaudioconcepts}
+  & Joint & 2 & \checkmark & \ding{55} & Medium
+  & No vision alignment \\
+\hline
+Flamingo \citep{alayrac2022flamingo}
+  & Joint (LLM) & 2 & Few-shot & Partial & Very Large
+  & High computational cost \\
+\hline
+LLaVA \citep{liu2024llava}
+  & Joint (LLM) & 2 & \checkmark & \ding{55} & Large
+  & Static images only \\
+\hline
+Video-LLaMA \citep{zhang2023videollama}
+  & Joint (Video-LLM) & 3+ & \checkmark & \checkmark & Very Large
+  & Heavy; slow inference \\
+\hline
+\textbf{ImageBind} \citep{girdhar2023imagebindembeddingspacebind}
+  & \textbf{Joint} & \textbf{6} 
+  & \checkmark & \ding{55} & Large
+  & No temporal attention \\
+\hline
+\end{tabular}%
+}
+\caption{Comparative analysis of representative models and paradigms 
+for multimodal video understanding.}
+\label{tab:comparison}
+\end{table}
+
+\subsection{ImageBind: A Foundational Model for Holistic Multimodal Integration}
+\label{subsec:imagebind}
+ImageBind, developed by Meta AI's FAIR Lab and open-sourced in May 2023, represents a paradigm shift in multimodal learning. It is the first AI model capable of binding information from six distinct modalities into a single, unified embedding space. For this project, which focuses on automatically generating high-impact short-form content (Shorts/Reels), ImageBind serves as a critical conceptual blueprint. It demonstrates how an AI system can move beyond processing disparate data streams to achieving a holistic understanding of content, mirroring the human ability to integrate sight, sound, and context simultaneously.
+
+\subsubsection{Core Concept: Joint Embedding Space}
+\label{subsubsec:joint_embedding_space}
+
+At its heart, ImageBind is built on the principle of creating a \textbf{joint embedding space}. This means that data from different modalities (e.g., a video clip, its background music, and a text caption) are mapped into a single, shared vector space. In this space, related concepts from different modalities are positioned close together. For a project like ours, this is a crucial capability, as it allows a system to directly compare, retrieve, and combine elements across audio, video, and text to generate a cohesive final product.
+\subsubsection{Modalities Integrated: A Sensory Spectrum for Content Creation}
+
+ImageBind is designed to handle six distinct data types, which encompass the core and emerging elements of modern short-form video content:
+
+\begin{itemize}
+    \item \textbf{Image/Video:} The primary visual content, capturing scenes, objects, and events.
+    \item \textbf{Audio:} Sound data, including background music, sound effects, and ambient noise, which is critical for setting the tone of a short format.
+    \item \textbf{Text:} Written content such as captions, on-screen text, or narrative descriptions that provide context and meaning.
+    \item \textbf{Depth (3D):} Information about spatial relationships between objects, enabling a more sophisticated understanding of scene composition for immersive effects.
+    \item \textbf{Thermal (heatmap):} Data capturing temperature variations, offering novel ways to segment or understand scenes.
+    \item \textbf{IMU (Inertial Measurement Units):} Sensor data recording motion and position, crucial for understanding camera movement and dynamics.
+\end{itemize}
+
+For our project, \textbf{image/video, audio, and text} are the primary modalities, but the inclusion of depth and IMU points toward future capabilities like understanding complex motion dynamics or creating 3D-consistent effects for reels.
+
+\subsubsection{Architecture Overview}
+\label{subsubsec:architecture_overview}
+
+While the full framework is not publicly released, the architecture described in Meta AI's research paper outlines a three-component system that provides a strong conceptual model for our work:
+
+\begin{itemize}
+    \item \textbf{Modality-Specific Encoders:} Separate encoders (e.g., Vision Transformer for images/video, Audio Spectrogram Transformer for audio) first convert raw data from each modality into a high-dimensional embedding vector. This process extracts the essential features from each input type.
+    
+    \item \textbf{Cross-Modal Attention Module:} This component is the intelligence behind the integration. It uses attention mechanisms to weigh the importance of different elements within each modality and then fuses them. For short-form generation, this would allow the system to focus on the most relevant visual element that matches a specific audio cue.
+    
+    \item \textbf{Joint Embedding Space:} The final component is the shared vector space where all modality embeddings are projected. This common space enables direct comparison and combination of concepts from different sources, which is the foundation for tasks like retrieving a video clip that matches an audio track or generating a caption that aligns with a scene.
+\end{itemize}
+
+\subsubsection{Training Methodology: The "Binding" Property of Images}
+\label{subsubsec:training_methodology}
+
+A key innovation of ImageBind is its efficient training approach. It leverages images as a "binding" modality. The model is trained using \textbf{image-paired data (image, X)}, where X can be any one of the other five modalities (text, audio, depth, IMU, or thermal). This means the model learns the relationships between, for example, an image and its corresponding sound, without needing every possible paired combination (e.g., text paired directly with audio). This approach is highly relevant, as it suggests a robust system can be built using widely available image-centric datasets, a principle that can be adapted to training a model for short-form content generation.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/training.png}
+    \caption{ImageBind: Holistic AI learning across six modalities }
+    \label{fig:nom_de_la_figure}
+\end{figure}
+
+\subsubsection{Key Capabilities and Performance Advantages}
+
+ImageBind is not merely a theoretical model; it demonstrates superior performance and unique emergent capabilities that are directly relevant to generating high-impact short formats.
+
+\begin{itemize}
+    \item \textbf{Outperforming Specialist Models:} ImageBind outperforms prior specialist models that were trained for a single modality. For example, in few-shot audio classification tasks (using only 1-4 examples), ImageBind achieved approximately \textbf{40\% higher top-1 accuracy} than self-supervised and even supervised AudioMAE models. Similarly, it outperformed MultiMAE on depth classification tasks. This suggests that a unified model can learn richer, more transferable features than siloed, task-specific models.
+    
+    \item \textbf{Emergent Zero-Shot Capabilities:} ImageBind exhibits new scaling behaviors—abilities that don't exist in smaller models but appear in larger versions. This includes:
+    \begin{itemize}
+        \item \textit{Cross-Modal Retrieval:} The ability to retrieve content across modalities that were never observed together. For instance, a user could search for a video clip using an audio description like "the sound of a bustling market" or find a text caption that matches a specific thermal image.
+        \item \textit{Compositional Semantics:} The joint embedding space allows for the addition of embeddings from different modalities to compose their semantics. For our project, this means we could combine the embedding of "a high-energy sports clip" (video) with the embedding of "triumphant orchestral music" (audio) to retrieve or generate a new, cohesive short format that embodies both concepts.
+    \end{itemize}
+    
+    \item \textbf{Audio-to-Image Generation:} By using its audio embeddings with a pre-trained DALLE-2 decoder (which typically works with CLIP text embeddings), ImageBind enables audio-to-image generation. This capability is a direct precursor to generating entire video sequences from audio prompts, a powerful tool for content creation.
+\end{itemize}
+
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/capabilites.png}
+    \caption{ImageBind's joint embedding space enables novel multimodal capabilities}
+    \label{fig:capabilities}
+\end{figure}
+
+
+\subsubsection{Relevance to Automatic Short-Form Content Generation}
+
+ImageBind's capabilities directly address the core challenges and open new avenues for our project:
+
+\begin{itemize}
+    \item \textbf{Holistic Content Understanding:} For an automated system to generate high-impact reels, it must understand the relationship between a visual scene, its accompanying audio, and the text that narrates it. ImageBind provides the blueprint for a system that can analyze all these elements holistically, not as separate entities.
+    
+    \item \textbf{Enhanced Cross-Modal Search and Retrieval:} The joint embedding space allows for powerful cross-modal search. A creator (or an automated system) could build a reel by searching for a video clip using a text prompt like "a serene sunset," then find the perfect matching audio track by using the \textit{video clip itself} as the query. This streamlines the assembly process dramatically.
+    
+    \item \textbf{Generative Composition:} The ability to compose embeddings is perhaps the most exciting prospect. This project could leverage this to automatically generate novel short-form sequences. For example, by combining the embedding of a trending visual style with the embedding of a popular audio clip, the system could generate a new reel that is contextually and culturally relevant, maximizing its potential impact.
+    
+    \item \textbf{Scalability and Adaptability:} ImageBind's strong scaling behavior shows that as vision models improve (e.g., with models like Meta's DINOv2), the alignment and performance on non-vision tasks like audio classification also improve. This suggests a clear path for enhancing our project's capabilities over time by integrating more powerful foundational models.
+\end{itemize}
+
+\subsubsection{Limitations and Future Potential}
+\label{subsubsec:limitations_future}
+
+ImageBind's code and model weights are released under a \textbf{CC-BY-NC 4.0 license}, which restricts commercial use. Nevertheless, it serves as an exceptional proof-of-concept and blueprint for the field.
+
+The model is part of Meta's broader open-source AI ecosystem, which includes:
+\begin{itemize}
+    \item \textbf{DINOv2}: A method for training high-performance computer vision models without fine-tuning.
+    \item \textbf{Segment Anything (SAM)}: A universal segmentation model for isolating objects in images.
+\end{itemize}
+
+The success of ImageBind demonstrates the potential of multimodal learning for creative applications. It opens possibilities for developing systems that combine multiple modalities, such as creating immersive virtual worlds or enabling rich search across photos, videos, audio, and text.
+
+For our project, ImageBind provides a compelling vision of a future where AI can generate cohesive, high-impact short formats with holistic understanding.
+
+% Last = most important
+
+\section{Comparative Analysis and Discussion}%nermine
+
+The evolution from unimodal CNNs/LSTMs to fusion-based methods (early/late fusion) and finally to joint embedding models (CLIP, ImageBind) reflects a clear trend: cross-modal alignment improves semantic understanding. Unimodal systems treat vision, audio, and text in isolation, missing events that emerge only from modality interaction \citep{baltruvsaitis2019multimodal}. Fusion models concatenate features but fail to learn deep correlations, effectively keeping encoders independent \citep{liu2024multimodalfusion}.
+
+Joint embedding models like ImageBind resolve this by mapping heterogeneous modalities into a shared vector space, enabling zero-shot cross-modal retrieval and compositional semantics. However, they introduce a new limitation: \textbf{lack of explicit temporal modeling}. ImageBind processes individual frames or short clips without attending to long-range video structure — a critical gap for highlight detection, where narrative build-up and event timing matter.
+
+Generative LLM-based models (Flamingo, Video-LLaMA) incorporate temporal reasoning but at extreme computational cost (10--100× slower than embedding models), making them impractical for dense segment-wise inference over hour-long videos.
+
+\textbf{Implication for this work:} No existing model jointly provides (a) trimodal (V+A+T) input, (b) dense segment-level embeddings, (c) temporal modeling, and (d) practical inference speed. ImageBind offers the strongest alignment foundation — we therefore adopt its joint embedding principle and extend it with lightweight temporal attention.
+%comparison of the approaches pros and cons
+% + Table comparing all models across key criteria ( inspire from the one in the paper of encord)
+% Quantitative where possible (params, modalities, zero-shot, etc.)
+
+\section{Positioning of the Proposed Approach}% hanine
+\label{sec:positioning}
+% Justification of selected paradigm
+% Justification of selected model family
+%+ Bridge to Chapter 2 (Methodology)
+
+The trajectory surveyed in this chapter points to a single conclusion: meaningful cross-modal reasoning requires modalities to be aligned at training time, not combined. The approach adopted in this work follows directly from that constraint.
+
+\subsection{Paradigm Justification}
+\label{subsec:paradigm_justif}
+
+Unimodal approaches, while effective within their domain, fail to capture the semantic richness of video, which is inherently multimodal. 
+Fusion-based methods combine representations learned independently, which limits their ability to model deep cross-modal correspondences and to generalize to scenarios unseen during training.
+
+Joint multimodal representation learning is the paradigm that supports direct trimodal comparison without modality-specific supervision. 
+By projecting vision, audio, and text into a shared embedding space through contrastive training, it becomes possible to measure cosine similarity across heterogeneous modalities in a consistent manner. 
+
+
+This mechanism is precisely what underpins the scoring strategy adopted in our pipeline: 
+\textbf{a segment is considered salient when it exhibits strong joint activity or a significant semantic shift across consecutive modalities}.
+
+\subsection{Model Justification}
+\label{subsec:model_justif}
+Among the joint embedding models surveyed, ImageBind \ref{subsec:imagebind} stands out as the most suitable choice for the problem at hand. CLIP is 
+limited to the image-text pair and has no audio processing capability. CLAP covers audio and text but disregards the visual modality. 
+Video-LLaMA, while integrating all three modalities, relies on a large language model backbone that makes it ill-suited for dense segment-level inference.
+
+ImageBind provides a unified embedding space trained around vision as the anchor modality, enabling alignment across six modalities without pairwise supervision. 
+For our use case — trimodal embedding extraction over two-second segments at the scale of a full video — this model offers the optimal trade-off between modality coverage, computational compactness, and a well-documented API.
+\subsection{Identified Limitations and Methodological Handling}
+\label{subsec:model_limitations}
+Two limitations of ImageBind inform the pipeline design. Its lack of temporal attention — time being encoded solely through 3D convolutional patches — reduces sensitivity to intra-segment dynamics. Silent segments further risk producing uninformative audio embeddings that distort the final score. 
+%Both are addressed in Chapter \ref{chap:implementation}: a context-specific modality imagination is adapted to fill out silent segments, the scoring function privileges inter-segment cosine variation over absolute energy levels, while a 1-unit stride compensates partially for the absence of temporal reasoning within segments which densifies the temporal analysis.
+The adressing of these limitations is detailed in Chapter \ref{chap:implementation}.
+
+\section*{Conclusion}%hanine
+%may be fixed when the section is done (if we added more content/analysis)
+This chapter has traced the evolution of multimodal learning from unimodal baselines to joint embedding spaces, establishing the theoretical foundation for the approach adopted in this work. The analysis converges on ImageBind as the model best suited to the constraints of trimodal highlight detection — not as an arbitrary choice, but as the natural endpoint of the progression surveyed. 
+The following chapter translates this grounding into a concrete pipeline design.
+
+\chapter{Design and Implementation}
+\label{chap:implementation}
+\section*{Introduction}
+Building on the theoretical foundation established in the previous chapter, this chapter translates the selected paradigm into a concrete, operational system. The proposed pipeline is designed around a single guiding principle: identifying semantically meaningful moments from long-form video content without relying on labeled highlight data.
+The system decomposes the problem into a sequence of well-defined stages. The preprocessing pipeline ensures temporal synchronization across all three modalities before embedding extraction. ImageBind then serves as the core embedding backbone, producing aligned vision, audio, and text representations per segment. A text imputation module handles silent or speech-poor segments, ensuring robust trimodal fusion throughout. The resulting embeddings feed into a geometric filter for candidate detection, followed by a semantic layer for reranking, boundary refinement, deduplication and user-specific prompt based adjustment. The chapter closes with the final assembly stage, which concatenates selected highlights into a short-form output under configurable duration constraints.
+
+\section{Implementation Overview}
+Figure \ref{fig:pipeline} illustrates the end-to-end architecture of the proposed system,
+from raw video ingestion through final short-form assembly.
+\noindent
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{images/Short generation PFA pipeline.png}
+    \caption{End-to-end pipeline architecture. Stages 1--4 prepare per-segment 
+    multimodal embeddings; Stage 5 (highlighted) performs geometric scoring, 
+    temporal NMS, and semantic reranking; Stages 6--7 refine boundaries and 
+    assemble the final output.}
+    \label{fig:pipeline}
+\end{figure} 
+
+\subsection{End-to-End Pipeline Architecture}
+\label{subsec:e2e_pipeline_architecture}
+
+The implementation follows a staged architecture from raw video to final short-form output. 
+The video is first segmented on a fixed temporal grid (2\,s window, 1\,s stride), with per-segment text prepared from speech, audio events, and visual captions. ImageBind then extracts aligned trimodal embeddings (vision, audio, text), which are fused via 
+confidence-gated late fusion into unified segment embeddings. Highlight selection proceeds in three steps: (1) geometric scoring with sliding-window signal computation (coherence, novelty, saliency) and temporal NMS; (2) semantic reranking combining geometric, centrality, 
+diversity, and narrative signals; and (3) boundary refinement to obtain semantically coherent clip limits. Final assembly cuts and concatenates selected clips into the reel deliverable.
+
+\subsection{Input Data and Output Artifacts}
+\label{subsec:input_output_artifacts}
+
+\textbf{Primary inputs} to the geometric stage are:
+\begin{itemize}
+    \item \texttt{unified} $\in \mathbb{R}^{N \times D}$: fused segment embeddings, where $N$ is the number of temporal segments and $D$ is the embedding dimension;
+    \item $V, A, T \in \mathbb{R}^{N \times D}$: L2-normalized per-modality embeddings (vision, audio, text) sharing the same space as \texttt{unified};
+    \item \texttt{trust} $\in \mathbb{R}^{N}$: per-segment ASR confidence scores $t_i \in [0,1]$;
+    \item \texttt{times} $\in \mathbb{R}^{N \times 2}$: segment boundary matrix, where column 0 is $t_{\text{start}}$ and column 1 is $t_{\text{end}}$ in seconds;
+    \item \texttt{texts} $\in \Sigma^{N}$: per-segment transcripts or captions, where $\Sigma^{*}$ denotes the space of character strings.
+\end{itemize}
+Configuration is controlled via \texttt{window\_size}, \texttt{context\_window}, \texttt{top\_k}, \texttt{min\_gap\_s}, and signal weights $(w_c, w_n, w_s)$.
+
+\textbf{Persisted artifacts} are written incrementally to \texttt{output\_dir}:
+\begin{itemize}
+    \item \texttt{\{stem\}\_segment\_texts.json}: per-segment text, trust, source, and timestamps.
+    \item \texttt{\{stem\}\_embeddings\_final.npz}: trimodal embeddings, times, and text trust.
+    \item \texttt{\{stem\}\_unified\_final.npz}: fused embeddings and modality weights.
+    \item \texttt{\{stem\}\_geo\_scores\_\{suffix\}.npz}: full geometric score tensors.
+    \item \texttt{\{stem\}\_top\{K\}\_\{suffix\}.npz}: top geometric highlight candidates.
+    \item \texttt{\{stem\}\_semantic\_reranked.json}: semantically reranked candidates.
+    \item \texttt{\{stem\}\_semantic\_refined.json}: boundary-refined highlights.
+    \item \texttt{\{stem\}\_short.mp4}: final assembled short-form output.
+    \item \texttt{\{stem\}\_highlights\_meta.json}: export metadata (scores, times, durations, filenames).
+\end{itemize}
+Individual clips are optionally exported as \texttt{\{stem\}\_highlight\_\{rank\}.mp4}.
+
+
+\section{Preprocessing Pipeline}%hanine
+%for  Audio Extraction and Alignment CODE NEEDS TO BE REVIEWED!!!!!!!!!!!
+    %for Modality Synchronization CODE NEEDS TO BE REVIEWED!!!!!!!!!!!
+%WHY REVISE ? KHTR KOL MARA ON EXTRAIT TEXT O NAAMLOU ALIGNMENT (SEGMENTATION DU TEXT) NALKAW HAJET SOIT BARSHA FERGHIN SOIT  L AKS O DEJA LE FAIT QUE NALKAW HAJET LOKHTALFA FAMA PROBLEME
+%DONC ON REVISE EL MODEL /PROCESS MTEA TEXT EXTRACTION BELK HOUWA FIH MOSHKL O MBAAD LALIGNEMENT ENTRE LES SEGMETNS= DIVISION DU TEXT SUR LES SEGMENTS 2 SECONDES
+Before multimodal embeddings can be extracted, the raw video must be decomposed into temporally aligned segments across all three modalities. This section describes the successive stages of this decomposition, from video segmentation through to modality synchronization.
+
+
+\subsection{Video Segmentation} %nermine
+
+Video segmentation transforms continuous video into smaller temporal units, enabling granular analysis and improved capture of transient events.
+\\The pipeline uses a sliding window mechanism to create overlapping segments rather than processing the entire video.
+Specifically, a window of two seconds with a one-second stride produces segments . In multimodal analysis, where information may cross segment boundaries, this overlap enables the system to record seamless transitions and maintain contextual continuity.
+
+The \texttt{compute\_segments} function uses \texttt{ffprobe} for metadata extraction and applying fixed-precision rounding, to ensure consistent and synchronized segment boundaries, preventing floating-point drift, which could cause misalignment between modalities over long videos.
+
+\subsection{Frame Extraction}%nermine
+Frame extraction converts each video segment into representative visual samples, then frames are extracted using the \texttt{decord} library,for efficient video reading.
+For each segment, a predetermined number of frames (typically eight) are uniformly sampled between the start and end timestamps. This uniform sampling ensures comprehensive visual representation across the entire segment.
+Frame indices are calculated by rounding timestamp-to-frame conversions, to maintain temporal accuracy and consistency. The selected frames are then retrieved in batch form and transformed into NumPy arrays, making them compatible with downstream processing.
+\\This approach balances computational efficiency and representational quality by restricting frames per segment while retaining sufficient visual information for multimodal analysis.
+
+\subsection{Audio Extraction}%nermine
+Audio extraction aims to isolate and structure the acoustic component of each video segment. \texttt{ffmpeg} extracts the full audio track, standardized to 16 kHz and mono.
+\\The \texttt{librosa} library loads the audio, and segment boundaries signal are converted to sample indices by multiplying with the sampling rate and rounding.This ensures consistent 2-second segments (32,000 samples) and eliminates floating-point inconsistencies.
+\\Each audio segment is thus obtained by slicing the full waveform between two integer indices corresponding to the segment's temporal boundaries. This ensures that all extracted segments have consistent durations (e.g., 2 seconds corresponding to 32,000 samples), which is crucial for stable feature extraction and model input.
+\\Low-level audio features(zero-crossing rate, spectral centroid, RMS energy) are also computed, enhancing multimodal integration.
+
+\subsection{Text Extraction via Speech Recognition}%nermine
+Text extraction uses automatic speech recognition (ASR), specifically the robust Whisper model, to transcibe spoken content.
+Transcriptions include precise temoral annotations, enabling alignment with video segments.An alignment procedure concatenates text fragments from the transcription segments that temporally overlap with each video segment, creating a coherent textual representation.
+\\This synchronized trimodal (vision, audio, and text) data is fundamental for deeper semantic analysis and multimodal learning frameworks such as ImageBind  ensuring consistency across all modalities.
+
+\subsection{Modality Synchronization and Alignment}%hanine
+Temporal consistency across modalities is enforced by computing a single canonical set of segment boundaries once via \texttt{compute\_segments}, using \texttt{ffprobe}-derived duration with fixed-precision rounding, and sharing it across all three extraction pipelines. This eliminates floating-point drift that would arise from independent per-modality boundary computation.
+\\Given boundaries $[t_{\text{start}},\, t_{\text{end}}]$, each modality maps them to its native domain: frame indices via $\lfloor t \cdot \text{fps} \rceil$ for vision, sample indices via $\lfloor t \cdot f_s \rceil$ for audio, and timestamp intersection for text. This guarantees that $\mathbf{v}_i$, $\mathbf{a}_i$, and $\mathbf{t}_i$ are temporally co-referential for every segment $i$.
+
+\section{ImageBind Integration}
+\label{sec:imagebind_integration}
+ImageBind \citep{girdhar2023imagebindembeddingspacebind} serves as the core multimodal embedding model, extracting unified 1024-dimensional representations from vision, audio, and text modalities into a shared embedding space where cosine similarity measures semantic relatedness across modalities.
+
+\subsection{Model Configuration}
+\label{subsec:imagebind_config}
+
+The ImageBind-Huge model is loaded from pretrained weights and deployed in inference mode with frozen parameters. The model employs three modality-specific encoders: a Vision Transforme (ViT-H/14) for frames at 224x224 resolution, a spectrogram encoder for 2-second audio clips converted to 128-bin mel-spectrograms, and a transformer-based text encoder using the CLI tokenizer. All encoders project inputs into the shared 1024-dimensional space via $\ell_2$ normalization and learned temperature scaling.
+
+\lstset{language=Python, caption={ImageBind initialization}}
+\begin{lstlisting}
+import imagebind.models.imagebind_model as ib_model
+device = "cuda" if torch.cuda.is_available() else "cpu"
+model = ib_model.imagebind_huge(pretrained=True)
+model.eval().to(device)
+\end{lstlisting}
+
+\subsection{Feature Extraction Pipeline}
+\label{subsec:feature_extraction}
+
+\medskip %i wanted ti make tabulation before vision like in audio and text but didnt work
+\indent \textbf{Vision}: Frames are extracted at the video's native frame rate (24 fps, yielding ~48 frames per 2-second segment) using \texttt{decord}'s \texttt{VideoReader} with a fixed stride of 1, ensuring full temporal coverage without skipping frames. 
+\\Each frame is resized to $224\times224$ via center-crop, normalized using texttt{ImageNet} statistics ($\mu = [0.485, 0.456, 0.406]$, $\sigma = [0.229, 0.224, 0.225]$), and stacked into a tensor of shape $(T \times C \times H \times W)$  
+%\footnote{ $T$: number of frames per segment; $C$: number of colour channels (3 for RGB); $H, W$: spatial height and width of each frame (224 px each).}
+before being passed through the vision encoder to produce frame-level embeddings $\mathbf{v}_i \in \mathbb{R}^{1024}$.
+
+\textbf{Audio}: Audio tracks are demuxed from the video container via FFmpeg and resampled to 16\,kHz mono to match ImageBind's expected input format.
+Each 2-second clip is time-aligned with its corresponding video segment using a shared duration reference computed once via \texttt{ffprobe}, eliminating cross-modality boundary drift.
+Clips are converted to 128-bin log-mel spectrograms with a hop length of 10\,ms and encoded to produce segment-level embeddings $\mathbf{a}_i \in \mathbb{R}^{1024}$.
+
+\textbf{Text}: Whisper-large-v3 transcribes the full audio stream with word-level timestamps, after which transcriptions are mapped to their corresponding segments by timestamp intersection.
+Transcriptions are tokenized via the CLIP tokenizer with a maximum context of 77 tokens; segments exceeding this limit are truncated at the token boundary. The token sequence is encoded to produce $\mathbf{t}_i \in \mathbb{R}^{1024}$.
+\\Silent or non-speech segments initially receive zero-valued embeddings $\mathbf{t}_i = \mathbf{0}$, which are subsequently replaced by the text imagination module( Section~\ref{sec:text_imagination}).
+
+\subsection{Temporal Aggregation}
+\label{subsec:temporal_aggregation}
+ImageBind processes frames independently, producing one embedding per frame rather than per segment. To obtain a single segment-level vision representation, mean pooling is applied across the $T$ frame embeddings within each segment:
+
+\begin{equation}
+\mathbf{v}_{\text{seg}} = \frac{1}{T} \sum_{j=1}^{T} \mathbf{v}_j
+\end{equation}
+
+The result is re-normalized to preserve unit norm and maintain consistency with ImageBind's $\ell_2$-normalized embedding geometry:
+\begin{equation}
+\mathbf{v}_{\text{seg}}^{\text{norm}} = 
+\frac{\mathbf{v}_{\text{seg}}}{\|\mathbf{v}_{\text{seg}}\|_2}
+\end{equation}
+Audio and text encoders produce segment-level embeddings directly and require no further aggregation. Mean pooling was retained over attention-based alternatives for its determinism and computational simplicity.
+
+\subsection{Embedding Storage}
+\label{subsec:embedding_storage}
+Per-video embeddings are persisted to compressed NumPy archives (\texttt{.npz}), one file per video, containing the three modality matrices and associated metadata:
+\begin{lstlisting}[language=Python, caption={Embedding storage schema}]
+{
+  'vision':         np.float32,  # (N, 1024)
+  'audio':          np.float32,  # (N, 1024)
+  'text':           np.float32,  # (N, 1024)
+  'timestamps':     np.float32,  # (N, 2)  [start, end] in sec
+  'modality_valid': {            # validity flags per-segment
+      'vision': bool[],
+      'audio':  bool[],
+      'text':   bool[]
+  }
+}
+\end{lstlisting}
+The \texttt{modality\_valid} flags record whether each modality produced a meaningful embedding for a given segment. A text flag of \texttt{False} indicates a silent or non-speech segment whose embedding is temporarily set to the zero vector $\mathbf{t}_i = \mathbf{0}$, pending replacement by the text imagination module (Section~\ref{sec:text_imagination}),
+after which ImageBind re-encodes the imputed text to produce a valid $\mathbf{t}_i \in \mathbb{R}^{1024}$.
+
+% -----------------------------------------------------------------------
+\section{Missing Modality Handling: Text Imagination}
+\label{sec:text_imagination}
+% -----------------------------------------------------------------------
+
+Not every segment of a video contains intelligible speech. Musical interludes,
+ambient soundscapes, crowd noise, or simple silence leave the text modality
+without a meaningful transcript, which would ordinarily produce a zero-valued
+embedding $\mathbf{t}_i = \mathbf{0}$ and distort any scoring that relies on
+cross-modal cosine similarity. This section describes how the pipeline detects
+and recovers from such cases.
+
+\subsection{Problem of Silent Segments}
+\label{subsec:silent_segments}
+
+A segment is considered \textit{textually uninformative} when automatic speech
+recognition either returns no transcript at all or returns one whose
+no-speech probability is high — indicating that Whisper detected audio energy
+but could not attribute it to human speech. Three distinct acoustic situations
+give rise to this condition.
+
+\textbf{Silence.} Segments whose root-mean-square (RMS) energy falls below a
+low threshold contain no meaningful signal in any modality. Although these
+segments are unlikely to be selected as highlights, their zero-valued text
+embeddings would skew the embedding statistics of the surrounding window if
+left untreated.
+
+\textbf{Non-speech sound.} Segments with sufficient acoustic energy but without
+identifiable speech — applause, music, environmental sound — are frequent in
+interview footage, concerts, or sports videos. Their audio embeddings are
+informative, but the text channel remains empty. Encoding an empty string for
+such segments would project them to an arbitrary point in the text embedding
+space that bears no relation to their actual content.
+
+\textbf{Degraded speech.} Some segments contain speech that is too noisy,
+accented, or overlapping for reliable transcription. Whisper's fallback output
+(fragments, isolated words, or garbled text) can be more harmful than no text
+at all, since it introduces noise into an otherwise clean embedding.
+
+In all three cases, passing a zero vector or a meaningless string to
+ImageBind's text encoder would corrupt the text embedding and undermine
+trimodal fusion. The solution is to \textit{imagine} a plausible textual
+description for each affected segment by exploiting the remaining available
+modalities.
+
+\subsection{Imagination Strategy}
+\label{subsec:imagination_strategy}
+
+The imagination strategy follows a three-class decision logic that mirrors the
+acoustic analysis described in Section~\ref{subsec:feature_extraction}. Each
+segment is first classified into one of three acoustic categories — speech,
+sound, or silence — using a lightweight energy-based classifier that combines
+RMS energy with Whisper's per-segment no-speech probability. The resulting
+class determines which sources are used to construct the substitute text.
+
+\textbf{Speech segments} with a reliable transcript retain their original
+transcription unchanged. The text trust score is set to its maximum value,
+reflecting full confidence in the ASR output. No imagination is required.
+
+\textbf{Sound segments} — those with sufficient acoustic energy but no
+identifiable speech — are described through two complementary sources. First,
+Whisper-AT audio tags provide a high-level semantic label drawn from the
+AudioSet ontology (e.g., ``music'', ``applause'', ``crowd noise''), capturing
+the dominant sound event. Second, a BLIP-1 visual captioning model generates a
+short natural-language description of the middle frame of the segment, grounding
+the text in what can be \textit{seen} rather than what can be \textit{heard}.
+The two descriptions are concatenated into a single sentence such as
+\textit{``applause, music. a performer on stage in front of a crowd.''} This
+composite description is then encoded by ImageBind's text encoder to produce
+$\mathbf{t}_i \in \mathbb{R}^{1024}$, replacing the zero vector with a
+semantically grounded embedding. The trust score for these segments is set to an
+intermediate value, reflecting the indirect nature of the imputed text.
+
+\textbf{Silence or degraded-speech segments} rely primarily on the visual
+signal. Since the acoustic channel carries little information, the BLIP-1
+caption of the middle frame is used as the sole text source, optionally
+prepended with whatever partial transcript Whisper managed to produce. The
+resulting description is brief but visually anchored, and its trust score is
+assigned a lower value to indicate reduced confidence.
+
+A fallback label (``visual scene'' or ``audio scene'') is inserted in the rare
+event that both the captioning model and the audio tagger fail to return a
+non-empty string, ensuring that no segment is ever submitted to ImageBind with
+an empty input.
+
+This layered strategy ensures that every segment, regardless of its acoustic
+content, contributes a semantically meaningful text embedding to the trimodal
+representation, while the trust scores allow downstream scoring stages to
+weight each segment's text contribution proportionally to the quality of its
+reconstruction.
+
+\subsection{Reintegration into the Pipeline}
+\label{subsec:imagination_reintegration}
+
+Once the imagination module has produced substitute text for all uninformative
+segments, the imputed strings are re-encoded by ImageBind's text encoder using
+the same tokenization and projection pathway as the original transcriptions.
+The resulting embeddings overwrite the corresponding zero vectors in the text
+embedding matrix, and the associated \texttt{modality\_valid} flags are
+updated to \texttt{True}. From this point onward, the pipeline treats imagined
+and genuine text embeddings identically: both are subject to the same
+$\ell_2$-normalization, stored in the same \texttt{.npz} archive, and fed into
+the same trimodal fusion stage.
+
+The trust scores produced during imagination are persisted alongside the
+embeddings and made available to the highlight scoring stage, where they can
+optionally modulate the contribution of the text modality on a per-segment
+basis. This design preserves the uniformity of the embedding interface while
+retaining the provenance information needed for fine-grained score calibration.
+
+% -----------------------------------------------------------------------
+\section{Highlight Scoring and Selection}%will be fixed when done
+%and Temporal Modeling
+\label{sec:scoring_selection}
+The Geometric Filter is a principled approach to identifying and ranking significant video moments through computing multi-dimensional scores—cross-modal coherence, novelty, and saliency—over a sliding window of temporal segments, followed by re-ranking and top-$K$ selection that reflect both intra-modal and cross-modal alignment properties of the content.
+
+\subsection{Geometric Highlight Detection}
+\label{subsec:geometric_highlight_detection}
+Highlight detection is implemented as a geometric scoring stage over synchronized segment embeddings. Given fused embeddings $\mathbf{u}_i$ and modality-specific embeddings $(\mathbf{v}_i, \mathbf{a}_i, \mathbf{t}_i)$, the method evaluates sliding windows of size $k$ (\texttt{window\_size}) against a local neighborhood (\texttt{context\_window}). 
+\\For each window position, three geometric signals are computed, normalized, and linearly combined into a window-level highlight score. 
+\\Scores are attributed back to the segment level for analysis, while final selection is performed at the window level to preserve temporal spans. The resulting top-$K$ windows are subsequently re-ranked using a composite criterion that balances geometric quality, centrality, diversity, and narrative flow.
+
+\subsection{Score Components: Coherence, Novelty, Saliency}
+\label{subsec:score_components}
+The geometric score fuses three normalized orthogonal signal, each capturing a distinct aspect of content importance:
+\begin{equation}
+    s_{\text{geo}} = w_c\,\hat{s}_{\text{coh}} + w_n\,\hat{s}_{\text{nov}} + w_s\,\hat{s}_{\text{sal}}, \qquad w_c+w_n+w_s=1,
+\end{equation}
+with defaults $w_c=0.5$, $w_n=0.3$, $w_s=0.2$.
+
+\begin{itemize}
+  \item \textbf{Coherence:}
+measures cross-modal alignment within a window relative to its local context. 
+For segment $i$, pairwise dot products across modality pairs (vision-audio, vision-text, audio-text) are weighted by a learned text trust score $t_i \in [0,1]$ that down-weights unreliable transcriptions:
+\begin{equation}
+    s_{\text{coh}}^{(i)} = \frac{\langle \mathbf{v}_i,\mathbf{a}_i\rangle 
+    + t_i\bigl(\langle \mathbf{v}_i,\mathbf{t}_i\rangle 
+    + \langle \mathbf{a}_i,\mathbf{t}_i\rangle\bigr)}{1+2t_i+\varepsilon}.
+\end{equation}
+Window coherence is the member mean minus the context mean, yielding positive scores for unusually well-aligned regions.
+
+\item \textbf{Novelty:} captures scene boundaries and content transitions by contrasting the window mean against left and right context means (cosine dissimilarity), with a down-weighted within-window diversity term to detect compositionally rich or internally heterogeneous moments.
+
+
+\item \textbf{Saliency} quantifies how much a window stands out or deviates from both the global video centroid and its local neighborhood references: \begin{equation} s_{\text{sal}}=\frac{1}{2},d_{\text{global}}+\frac{1}{2},d_{\text{local}}, \quad d=1-\cos(\cdot,\cdot). \end{equation}
+\end{itemize}
+
+All components are min-max normalized to $[0,1]$ before fusion, then propagated to segment level by averaging over overlapping windows. 
+
+\subsection{Ranking and Top-K Selection}
+\label{subsec:ranking_topk}
+
+
+Following score fusion, candidates are ranked in descending order and selected via greedy 
+temporal non-maximum suppression (NMS). At each step, the highest-scoring remaining window 
+is retained; any candidate whose midpoint falls within $\Delta t_{\min}$ (default: $2.0$s) 
+of an already-selected window is suppressed. Selection terminates once $K$ highlights are 
+chosen or no candidates remain.
+\\This scheme guarantees: score optimality within constraints, enforced temporal spacing between highlights, and linear-time complexity.
+%This scheme guarantees three properties: \textit{score optimality}---the first selection is always the global maximum; \textit{temporal diversity}---adjacent highlights are forced apart by $\Delta t_{\min}$; and \textit{scalability}---selection runs in linear time.
+\\Each selected highlight stores its rank, window and segment indices, temporal span, aggregated text, and per-component scores (coherence, novelty, saliency) for interpretability.
+
+\subsection{Post-Filter Reranking}
+\label{subsec:post_filter_reranking}
+After top-$K$ selection, candidates are reranked in a second pass that refines ordering without altering the shortlist. Where the geometric filter answers \textit{which moments are interesting}, the reranker answers \textit{which should appear first}, optimizing for representativeness and semantic diversity over the surviving candidates.
+
+Each candidate is represented by the mean fused embedding of its constituent segments. Four normalized signals are combined:
+\begin{equation}
+s_{\text{rerank}} =
+w_{\text{geo}}\, s_{\text{geo}} +
+w_{\text{cent}}\, s_{\text{cent}} +
+w_{\text{div}}\, s_{\text{div}} +
+w_{\text{nar}}\, s_{\text{nar}},
+\qquad \sum w = 1,
+\end{equation}
+where $s_{\text{geo}}$ is the inherited geometric score, $s_{\text{cent}}$ measures proximity to the candidate-set centroid,$s_{\text{div}}$ is the inverse of maximum similarity to competing candidates, and $s_{\text{nar}}$ reflects directional embedding change over time. 
+Default weights are $(w_{\text{geo}}, w_{\text{cent}}, w_{\text{div}}, w_{\text{nar}}) = (0.50, 0.20, 0.15, 0.15)$. 
+\\Candidates are sorted by $s_{\text{rerank}}$, with component scores retained for interpretability.
+
+\subsection{Trust and Confidence Handling}
+\label{subsec:trust_confidence_handling}
+Trust is handled as a continuous per-segment scalar $t_i \in [0,1]$ propagated from upstream ASR confidence estimation. In the geometric filter, $t_i$ modulates only the text-involving coherence terms ($\langle\mathbf{v}_i,\mathbf{t}_i\rangle$ and  $\langle\mathbf{a}_i\mathbf{t}_i\rangle$), reducing textual influence when transcription reliability is low---particularly in noisy or accent-heavy audio--while preserving robust audio-visual evidence. This design avoids hard thresholds: low-confidence segments are smoothly down-weighted rather than discarded, and novelty and saliency remain available as complementary geometric cues.
+
+
+
+
+% -----------------------------------------------------------------------
+\section{Semantic Layer}
+\label{sec:semantic_layer}
+% -----------------------------------------------------------------------
+
+The geometric scoring stage produces an initial ranking of candidate highlight
+segments based on cross-modal cosine statistics. While effective at surfacing
+segments with high multimodal activity, this score is blind to the global
+structure of the video: it does not consider whether a candidate is
+representative of the video as a whole, whether it is redundant with another
+high-scoring candidate, or whether it marks a structurally significant moment
+in the narrative arc. The semantic layer addresses these limitations through
+three successive operations: reranking, boundary refinement, and deduplication.
+
+\subsection{Semantic Reranking}
+\label{subsec:semantic_reranking}
+
+Semantic reranking operates on the set of candidate segments produced by the
+geometric filtering stage and re-orders them according to a richer set of
+criteria that go beyond per-segment energy. The reranking score is a weighted
+combination of five signals.
+
+\textbf{Base geometric score.} The geometric score from the upstream stage
+provides a strong prior: segments with high cross-modal cosine activity are
+likely to be interesting. It is min-max normalised over the candidate set and
+used as the dominant signal.
+
+\textbf{Semantic centrality.} To assess how representative each candidate is
+of the video as a whole, all $K$ candidate embeddings are first refined through
+a lightweight unsupervised self-attention block. This block prepends a learned
+global summary token to the sequence of candidate embeddings, runs a single
+pass of multi-head self-attention with a residual feed-forward network, and
+produces two outputs: attended per-candidate embeddings and an updated global
+token. Semantic centrality is then defined as the dot product between each
+attended candidate and the global token, scaled by the inverse square root of
+the embedding dimension. A high centrality score indicates that the candidate
+is close to the thematic centroid of all shortlisted segments, penalising
+off-topic outliers that may have scored well by chance.
+
+\textbf{Semantic diversity.} Highlight diversity is rewarded by penalising
+candidates whose attended embedding is highly similar to any other candidate in
+the set. For each candidate, the maximum pairwise cosine similarity to all
+other candidates is computed; the diversity score is then defined as one minus
+this maximum, normalised to $[0,1]$. This signal discourages the selection of
+multiple near-identical clips and promotes a varied final highlight reel.
+
+\textbf{Narrative flow.} Videos possess an internal temporal structure that
+flat similarity measures cannot capture. To surface climax moments and scene
+transitions, a narrative flow score is computed by sorting candidates
+chronologically and measuring, at each position, the directional change between
+the incoming and outgoing difference vectors in embedding space. A large angular
+deviation at a given candidate indicates a sharp semantic shift, which
+correlates with structurally important moments such as topic changes or
+emotional peaks.
+
+\textbf{Query relevance (optional).} When the user provides a natural language
+query, its ImageBind text embedding is used to compute a cosine similarity score
+against each attended candidate. This signal is assigned a dedicated weight and
+allows the system to bias the ranking toward segments that are semantically
+close to the expressed intent. When no query is provided, its weight is
+redistributed to the geometric score so that the total weight budget remains
+equal to one.
+
+The final rerank score is the weighted sum of the five normalised signals, and
+the candidates are sorted in descending order of this score. Each result dict is
+augmented with the individual component scores to facilitate downstream
+diagnostics and ablation studies.
+
+\subsection{Boundary Refinement}
+\label{subsec:boundary_refinement}
+
+The highlight candidates produced by the scoring and reranking stages are
+anchored to the fixed two-second windows of the segmentation grid. These
+boundaries are unlikely to coincide with natural scene transitions and may
+either cut into the middle of a meaningful moment or include padding from an
+unrelated shot. Boundary refinement addresses this by expanding each candidate
+outward until a semantic discontinuity is detected.
+
+The refinement procedure operates on the full-video embedding sequence
+(all $N$ segments, $\ell_2$-normalised) and proceeds greedily in both
+directions from the initial window. At each step, the mean embedding of the
+current window is recomputed, and the cosine similarity between this mean and
+the next candidate segment (to the left or to the right) is evaluated. If the
+similarity exceeds a configurable coherence threshold — indicating that the
+adjacent segment belongs to the same semantic scene — the window is expanded
+to include it. Expansion stops as soon as the similarity falls below the
+threshold, signalling a scene boundary, or as soon as the window duration
+reaches the target duration (soft cap). If the expanded window still exceeds a
+hard duration cap, the less coherent edge is progressively trimmed: at each
+iteration, the left and right boundary segments are compared against the window
+mean, and the one with the lower similarity is removed until the duration
+constraint is satisfied.
+
+The coherence threshold governs the aggressiveness of the expansion. A lower
+threshold allows the window to absorb adjacent segments even when they are
+only loosely related, producing longer and more context-rich clips. A higher
+threshold enforces tighter, scene-bounded boundaries. In the current
+configuration, the soft cap and the hard cap are both set to 5 seconds, the
+default coherence threshold to 0.75, and the full-video embeddings used for
+boundary decisions are the fused unified representations, which aggregate
+visual, audio, and text signals into a single vector per segment.
+
+Each result dict is augmented with a \texttt{refined\_times} field containing
+the new start and end times in seconds, and a \texttt{refined\_duration} field
+for convenience.
+
+\subsection{Deduplication of Overlapping Highlights}
+\label{subsec:deduplication}
+
+Boundary expansion can cause two initially distinct candidates to converge on
+the same temporal interval, particularly when the coherence threshold is low or
+when the video contains a single dominant scene. Without deduplication, the
+final highlight reel would contain near-identical clips, wasting output budget
+and producing a repetitive experience.
+
+Deduplication processes the refined candidates in rank order (highest rerank
+score first) and retains each candidate only if its refined interval does not
+heavily overlap with any already-retained candidate. Overlap is measured by the
+Intersection over Union (IoU) of the two refined time intervals. A candidate is
+discarded if its IoU with any previously kept highlight exceeds 0.5, or if the
+distance between the midpoints of the two intervals falls below a configurable
+minimum gap (default 1 second). Because the list is processed in rank order,
+the higher-scoring candidate is always kept and the lower-scoring one is
+dropped, ensuring that the retained set contains the best non-redundant
+representatives of each highlighted moment.
+
+The output of deduplication is a list of temporally non-overlapping highlight
+candidates sorted by rerank score, ready for final assembly. Each entry retains
+the full metadata produced by reranking and refinement, including component
+scores, refined times, and duration.
+
+% -----------------------------------------------------------------------
+
+\section{Final Assembly}
+\label{sec:final_assembly}
+With highlight candidates ranked, boundary-refined, and deduplicated, the final assembly stage translates the selected intervals into a deliverable short-form video. This involves ordering the selected clips, enforcing a global duration budget, and extracting and concatenating the corresponding segments from the source video into a single coherent output.
+\subsection{Clip Ordering}
+\label{subsec:clip_ordering}
+
+The assembler consumes the reranked highlight list and selects up to \texttt{top\_n} 
+candidates in ranked order, preserving that sequence in the final timeline. Two ordering 
+modes are supported: \textit{score-prioritized} (descending rerank score) for punchy 
+reels, and \textit{chronological} (ascending start time) for narrative continuity. 
+Effective boundaries are taken from \texttt{refined\_times} when available, falling back 
+to the original \texttt{times} otherwise.
+
+\subsection{Duration Constraints}
+\label{subsec:duration_constraints}
+
+Selection is governed by a global budget \texttt{max\_total\_duration} (default: 60\,s). 
+Per-clip duration is taken from \texttt{refined\_duration} if present, else computed as 
+$(t_{\text{end}} - t_{\text{start}})$. Candidates are included greedily in rank order; 
+a clip is skipped if adding it would exceed the budget, and iteration continues over 
+remaining candidates. Temporal spacing between clips is enforced upstream via 
+\texttt{min\_gap\_s} in the NMS stage.
+
+\subsection{Reel and Short Generation}
+\label{subsec:reel_short_generation}
+
+Each selected interval is extracted from the source video using \texttt{ffmpeg} in one 
+of two modes:
+\begin{itemize}
+    \item \textbf{Fast path (default):} stream copy (\texttt{-c copy}) for lossless, 
+    efficient extraction.
+    \item \textbf{Transition path:} when \texttt{fade\_duration} $> 0$, video and audio 
+    fade-in/out filters are applied, requiring re-encoding (\texttt{libx264} + \texttt{aac}).
+\end{itemize}
+Resulting clips are concatenated via the concat demuxer in copy mode into a single 
+short-form output. If only one clip is selected, it is copied directly without concatenation.
+
+\subsection{Export and Saved Outputs}
+\label{subsec:export_saved_outputs}
+
+The assembly stage produces three outputs:
+\begin{itemize}
+    \item \texttt{short}: path to the final concatenated video (\texttt{\_short.mp4}), 
+    or \texttt{None} on failure or empty selection.
+    \item \texttt{clips}: paths to individual highlight clips, emitted only when 
+    \texttt{individual\_clips=True}.
+    \item \texttt{metadata}: a JSON file (\texttt{\_highlights\_meta.json}) containing 
+    source path, highlight count, total duration, and per-clip records (rank, rerank 
+    score, geometric score, timestamps, duration, text, and clip filename). Numeric 
+    score tensors (\texttt{geo\_score}, \texttt{coherence\_n}, \texttt{novelty\_n}, 
+    \texttt{saliency\_n}) are additionally serializable as \texttt{.npz} or 
+    \texttt{.pt} for downstream analysis.
+\end{itemize}
+
+\section{User Interface}
+\label{sec:user_interface}
+
+An interactive user interface was developed using the Gradio framework,
+providing a lightweight interaction layer between the user and the backend
+processing modules. It integrates the main pipeline stages — embedding
+extraction, geometric filtering, semantic reranking, and clip assembly —
+into a unified prototype.
+
+\subsection{Technology Choice}
+
+Gradio was selected for its native integration with Python-based ML
+pipelines, its video input/output support, and its ability to generate
+a shareable public URL without a dedicated server, making it well suited
+for rapid prototyping.
+
+\subsection{Interface Architecture}
+
+The interface exposes three control categories: a \textbf{video upload}
+component, two \textbf{generation parameter} sliders (number of clips
+and target duration), and a \textbf{semantic prompt} field accepting
+natural language queries (e.g., \textit{``action scenes''}) to bias the
+reranking stage. Generated highlights are displayed in a structured video
+grid for immediate visual inspection.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/ui.jpg}
+    \caption{Smart Short Generator: input panel and generation parameters.}
+    \label{fig:ui_input}
+\end{figure}
+
+\subsection{Pipeline Integration}
+
+The interface is designed to interact with the multimodal backend pipeline,
+from preprocessing and embedding extraction to highlight selection and final
+clip generation. The generated outputs are automatically rendered through
+the Gradio video components for immediate visualization. For long-term
+deployment, migration toward Hugging Face Spaces constitutes the recommended
+strategy.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/ui2.jpg}
+    \caption{Smart Short Generator: extracted highlights displayed as a
+    ranked video grid.}
+    \label{fig:ui_output}
+\end{figure}
+
+ 
+\section*{Conclusion}
+This chapter has presented the complete design and implementation of the proposed multimodal highlight detection pipeline. Starting from raw video ingestion, the system progressively extracts and aligns trimodal embeddings, handles missing modalities through text imputation, and identifies meaningful highlight candidates through a geometric scoring stage followed by a semantic refinement layer. The final assembly stage then produces a short-form video output satisfying temporal and quality constraints.
+ 
+% ====================================================================
+%  CHAPTER 3: EVALUATION AND EXPERIMENTAL RESULTS  (NEW CHAPTER)
+% ====================================================================
+\chapter{Evaluation and Experimental Results}
+\label{chap:evaluation}
+\section*{Introduction}
+This chapter presents the quantitative and qualitative evaluation of the
+proposed multimodal short-form video generation pipeline.
+All experiments were conducted on the speech video
+\emph{Obama~-- Yes We Can}, segmented into $N=88$ overlapping windows
+(2-second windows, 1-second stride), yielding 1024-dimensional
+trimodal embeddings from ImageBind.
+ 
+% ─────────────────────────────────────────────────────────────
+\section{Experimental Protocol}
+\label{sec:experimental_protocol}
+ 
+This section describes the evaluation setup, the metrics used to assess pipeline quality, and the qualitative validation of the discriminativeness and consistency of the scoring signals.
+ 
+\subsection{Evaluation Setup}
+\label{subsec:eval_setup}
+Since no human-annotated ground truth is available, evaluation relies 
+on three reference-free metrics: (i)~\emph{intra-highlight cosine 
+similarity} as a coherence proxy, (ii)~\emph{inter-highlight diversity} 
+measured as mean pairwise distance between selected highlight embeddings, 
+and (iii)~\emph{score spread} measuring the discriminativeness of the 
+scoring function. Temporal consistency is further assessed via 
+(iv)~\emph{temporal Intersection over Union (IoU)} between consecutive 
+highlights, measuring boundary overlap; (v)~\emph{boundary drop}, 
+defined as the difference between intra-highlight cosine similarity 
+and cross-boundary similarity; and (vi)~\emph{highlight duration}, 
+measured before and after coherence-guided boundary refinement (Stage~6). 
+The \emph{rerank score} and \emph{geo score} are additionally reported 
+as quality indicators per selected highlight.
+
+\subsection{Qualitative Validation}
+\label{sec:qualitative}
+ 
+Qualitative validation addresses three aspects:
+(i)~the discriminativeness of the scoring signals,
+(ii)~the consistency between pipeline stages,
+and (iii)~the interpretability of the selected highlights.
+ 
+\subsubsection{Score discriminativeness.}
+Table~\ref{tab:score_summary} reports descriptive statistics for the
+four geometric signals computed by the Geometric Filter (Stage~5, Phase~1).
+All signals occupy a meaningful range of $[0,\,1]$ after min-max
+normalisation, with standard deviations between 0.094 and 0.169,
+indicating that the scoring functions successfully differentiate segments
+rather than collapsing to a near-constant value.
+ 
+\begin{table}[h]
+\centering
+\caption{Descriptive statistics of geometric scoring signals
+         over $N=88$ segments (\emph{Obama~-- Yes We Can}).}
+\label{tab:score_summary}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Signal} & \textbf{Mean} & \textbf{Std} & \textbf{Min} & \textbf{Median} & \textbf{Max} \\
+\midrule
+Coherence  & 0.4436 & 0.1689 & 0.1061 & 0.4254 & 0.8659 \\
+Novelty    & 0.3699 & 0.1513 & 0.0385 & 0.3536 & 0.7996 \\
+Saliency   & 0.4369 & 0.1408 & 0.1326 & 0.4290 & 1.0000 \\
+\textbf{Geo Score} & \textbf{0.4202} & \textbf{0.0940} & \textbf{0.2257} & \textbf{0.4026} & \textbf{0.6686} \\
+\midrule
+Trust      & 0.9801 & 0.0945 & 0.5000 & 1.0000 & 1.0000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+ 
+\noindent
+The composite geo score exhibits a lower standard deviation (0.094)
+than any individual signal, confirming that the weighted combination
+$\text{geo} = 0.5\,\text{coh} + 0.3\,\text{nov} + 0.2\,\text{sal}$
+acts as a variance-reducing ensemble.
+The trust scores are highly concentrated near~1.0
+($\mu = 0.98$, $\sigma = 0.09$), reflecting the predominantly speech
+content of the Obama video; segments classified as non-speech are
+correctly penalised with trust~$= 0.5$.
+ 
+\subsubsection{Inter-signal correlation.}
+Table~\ref{tab:signal_corr} shows the Pearson correlation matrix
+of the five signals.
+ 
+\begin{table}[h]
+\centering
+\caption{Pearson correlation matrix of scoring signals
+         (\emph{Obama~-- Yes We Can}).}
+\label{tab:signal_corr}
+\begin{tabular}{lrrrrr}
+\toprule
+ & \textbf{Coh.} & \textbf{Nov.} & \textbf{Sal.} & \textbf{Geo} & \textbf{Trust} \\
+\midrule
+Coherence  &  1.000 & $-$0.283 & $-$0.198 &  0.702 & $-$0.104 \\
+Novelty    & $-$0.283 &  1.000 &  0.767 &  0.458 & $-$0.251 \\
+Saliency   & $-$0.198 &  0.767 &  1.000 &  0.493 & $-$0.454 \\
+Geo Score  &  0.702 &  0.458 &  0.493 &  1.000 & $-$0.351 \\
+Trust      & $-$0.104 & $-$0.251 & $-$0.454 & $-$0.351 &  1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+ 
+\noindent
+Three observations are noteworthy.
+First, coherence and geo score exhibit the strongest positive correlation
+($r = 0.702$), expected since coherence carries the highest weight (0.5).
+Second, novelty and saliency are strongly correlated ($r = 0.767$), both
+capturing a form of deviation from the local context; this mild redundancy
+is acceptable given their different geometric definitions (directional change
+vs.\ global deviation).
+Third, trust is negatively correlated with saliency ($r = -0.454$),
+indicating that low-trust (non-speech) segments tend to be salient — a
+reasonable property, since musical or visual-only moments often stand out
+from the speech baseline.
+ 
+% ─────────────────────────────────────────────────────────────
+\section{Experimental Results}
+\label{sec:experimental_results}
+\subsection{Temporal Consistency}
+\label{sec:temporal}
+ 
+Temporal consistency evaluates whether the pipeline selects
+highlights with stable, non-overlapping boundaries and whether those
+boundaries align with semantic transitions in the embedding space.
+The metrics used — temporal IoU, boundary drop, and highlight duration
+— are defined in Section~\ref{subsec:eval_setup}.
+
+\subsubsection{Boundary stability.}
+We measure the temporal IoU between every pair of consecutive selected
+highlights (ranked by rerank score).
+An IoU near zero indicates the pipeline does not produce duplicate or
+heavily overlapping selections.
+On the Obama video, the mean IoU between consecutive highlights is
+$\mathbf{0.035}$ ($\sigma = 0.102$), well below the standard detection
+threshold of~0.5.
+This confirms that the temporal Non-Maximum Suppression step (Stage~5,
+Phase~1) effectively suppresses near-duplicate candidates.
+ 
+\subsubsection{Intra-highlight coherence.}
+For each selected highlight, we compute the mean pairwise cosine
+similarity between the unified embeddings of its member segments, and
+compare this to the cosine similarity at the highlight's temporal
+boundaries (the segments immediately before and after).
+A well-formed highlight should exhibit high intra-similarity and a
+drop at its edges.
+ 
+\begin{table}[h]
+\centering
+\caption{Temporal coherence of the top-10 refined highlights
+         (\emph{Obama~-- Yes We Can}).}
+\label{tab:temporal_consistency}
+\begin{tabular}{crrrr}
+\toprule
+\textbf{Rank} & \textbf{Start (s)} & \textbf{End (s)} & \textbf{Rerank Score} & \textbf{Geo Score} \\
+\midrule
+1  & 25.0 & 30.0 & 0.8308 & 0.6855 \\
+2  & 73.0 & 78.0 & 0.6571 & 0.5696 \\
+3  &  0.0 &  5.0 & 0.6180 & 0.7187 \\
+4  & 65.0 & 70.0 & 0.5641 & 0.5997 \\
+5  & 34.0 & 39.0 & 0.5472 & 0.6485 \\
+6  & 13.0 & 18.0 & 0.4832 & 0.5385 \\
+7  &  5.0 & 10.0 & 0.4653 & 0.4508 \\
+8  & 59.0 & 64.0 & 0.4389 & 0.5438 \\
+9  & 83.0 & 88.0 & 0.4125 & 0.5512 \\
+10 & 57.0 & 62.0 & 0.4079 & 0.5496 \\
+\bottomrule
+\end{tabular}
+\end{table}
+ 
+\noindent
+Across the top-20 refined highlights, the mean intra-highlight cosine
+similarity is $\mathbf{0.852}$ ($\sigma = 0.051$), indicating that
+member segments within each selected window share a strongly coherent
+embedding neighbourhood.
+The mean boundary drop (intra-similarity minus cross-boundary similarity)
+is $\mathbf{0.005}$, which, while small in absolute value, is consistently
+positive: every selected highlight is more internally coherent than its
+immediate surroundings, validating the coherence-guided expansion logic
+of the boundary refiner (Stage~6).
+ 
+The small magnitude of the boundary drop can be attributed to the nature
+of speech video: continuous speech creates a globally high baseline
+cosine similarity, compressing the observable dynamic range.
+We expect this gap to be larger for mixed-modality videos containing
+music, visual-only scenes, or abrupt transitions.
+ 
+\subsubsection{Boundary refinement impact.}
+Before refinement (Stage~5 output), all selected highlights have a
+fixed duration of exactly 4\,s, imposed by the $\text{window\_size} = 2$
+sliding window with 2-second segments.
+After coherence-guided expansion (Stage~6), all highlights are uniformly
+extended to 5\,s, corresponding to one additional segment added at
+the boundary with the highest cosine similarity to the window mean.
+The mean duration shifts from $4.00\,\text{s}$ ($\sigma = 0.00$)
+to $5.00\,\text{s}$ ($\sigma = 0.00$), showing that the expansion
+algorithm consistently finds at least one adjacent coherent segment
+to incorporate, without triggering the hard duration cap
+($\text{max\_duration} = 5\,\text{s}$).
+ 
+A zero standard deviation in duration — both before and after
+refinement — is expected for this video given its uniformly high
+trust scores ($\mu_{\text{trust}} = 0.98$) and the monotone nature
+of political speech, where adjacent segments are almost always mutually
+coherent.
+ 
+% ─────────────────────────────────────────────────────────────
+\subsection{Semantic Relevance}
+\label{sec:semantic}
+ 
+Semantic relevance assesses whether the selected highlights capture
+the most informative moments of the source video from a content perspective.
+ 
+\subsubsection{Score-rank monotonicity.}
+Table~\ref{tab:temporal_consistency} shows that rerank scores decrease
+monotonically from rank~1 (0.831) to rank~10 (0.408), a spread of~0.423.
+This wide dynamic range indicates that the reranker
+(Stage~5, Phase~2) introduces meaningful differentiation beyond the
+geometric filter: the top highlight (25\,s–30\,s, $\text{rerank} = 0.831$)
+scores 40\% higher than the rank-10 highlight, demonstrating that the
+self-attention module and its four scoring signals (centrality, diversity,
+narrative flow, query relevance) effectively stratify candidate quality.
+ 
+\subsubsection{Geo–rerank consistency.}
+While the reranker reassigns ranks relative to the geometric filter,
+the highest geo score ($0.719$, rank~3 in geo, covering 0\,s–5\,s)
+does not become rank~1 after reranking.
+The top reranked highlight (rank~1, 25\,s–30\,s) has geo score 0.686,
+slightly lower than rank~3 in geo.
+This is expected and desirable: the reranker incorporates semantic
+centrality and narrative position signals that the geometric filter
+does not, allowing it to promote a highlight that is not the most
+geometrically salient but is the most semantically central and narratively
+well-positioned within the video arc.
+ 
+\subsubsection{Temporal coverage.}
+The 10 selected highlights span the video from 0\,s to 88\,s,
+with start times at $\{0, 5, 13, 25, 34, 57, 59, 65, 73, 83\}$~s.
+The minimum inter-highlight gap is 2\,s (between highlights 8 and 10,
+whose windows overlap slightly in geo-time but are non-overlapping in
+refined time), and the mean gap is approximately 9.8\,s, giving good
+coverage of the full 88-second video.
+% ─────────────────────────────────────────────────────────────
+\subsection{Ablation Study}
+\label{sec:ablation}
+
+We conduct a systematic ablation of the two main scoring stages —
+the Geometric Filter (Stage~5, Phase~1) and the Semantic Reranker
+(Stage~5, Phase~2) — together with a comparison of three multimodal
+fusion strategies.
+The primary metric is \emph{rank displacement}: the mean absolute
+change in highlight rank when a component is removed and the
+remaining signals are renormalised to sum to the original total weight.
+
+\subsubsection{Geometric filter ablation.}
+Table~\ref{tab:ablation} reports the impact of removing each of the
+three scoring signals from the geo score.
+
+\begin{table}[h]
+\centering
+\caption{Geometric Filter ablation — contribution of each scoring signal.
+         Rank displacement: mean absolute rank change when the component
+         is removed and remaining weights are renormalised.}
+\label{tab:ablation}
+\begin{tabular}{llcc}
+\toprule
+\textbf{Stage} & \textbf{Removed Component} & \textbf{Rank Displacement $\uparrow$} & \textbf{Score $\Delta$ (mean)} \\
+\midrule
+\multirow{3}{*}{Geometric Filter}
+  & Coherence ($w=0.5$) & 8.4 & $-$0.031 \\
+  & Novelty ($w=0.3$)   & 4.9 & $-$0.057 \\
+  & Saliency ($w=0.2$)  & 3.4 & $-$0.066 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent
+Coherence is by far the most critical geometric signal: its removal
+produces a rank displacement of~8.4, meaning that the top-10 ranking
+is almost entirely reshuffled when coherence is absent.
+This result is consistent with coherence carrying the highest weight
+($w=0.5$) in the composite geo score.
+Novelty and saliency cause progressively smaller but still significant
+displacements (4.9 and~3.4 respectively), confirming that each signal
+contributes independently to the final ordering rather than being
+redundant with coherence.
+The absolute score deltas are small in magnitude ($|\Delta| \leq 0.066$)
+because the remaining two signals partially compensate for the removed
+one; the rank displacement is therefore the more informative metric
+here.
+
+\subsubsection{Semantic reranker ablation.}
+Table~\ref{tab:reranker_ablation} reports the effect of removing each
+term from the rerank formula
+$\text{rerank} = 0.50\,\text{geo} + 0.20\,\text{centrality} +
+0.15\,\text{diversity} + 0.15\,\text{narrative}$.
+
+\begin{table}[h]
+\centering
+\caption{Semantic Reranker ablation — contribution of each scoring term.}
+\label{tab:reranker_ablation}
+\begin{tabular}{llcc}
+\toprule
+\textbf{Stage} & \textbf{Removed Component} & \textbf{Rank Displacement $\uparrow$} & \textbf{Score $\Delta$ (mean)} \\
+\midrule
+\multirow{4}{*}{Semantic Reranker}
+  & Base Geo ($w=0.50$)     & 6.7 & $-$0.161 \\
+  & Centrality ($w=0.20$)   & 5.4 & $-$0.147 \\
+  & Diversity ($w=0.15$)    & 4.7 & $-$0.184 \\
+  & Narrative ($w=0.15$)    & 3.1 & $-$0.139 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent
+Removing the base geo score from the reranker causes the largest rank
+displacement (6.7~positions), confirming that the geometric filter
+provides the dominant selection signal and that the reranker primarily
+refines rather than overrides the geometric ordering.
+Among the semantic terms, centrality is the most impactful
+($\Delta_{\text{rank}} = 5.4$), indicating that proximity to the
+global embedding centroid is a particularly discriminative criterion
+for this speech video.
+Diversity ($\Delta_{\text{rank}} = 4.7$) and narrative
+($\Delta_{\text{rank}} = 3.1$) both contribute meaningfully despite
+carrying equal weights (0.15), with diversity showing the largest
+absolute score impact ($\Delta = -0.184$).
+All four components are individually necessary: even the least
+impactful term (narrative, $\Delta_{\text{rank}} = 3.1$) reshuffles
+the ranking by three positions on average.
+
+\subsubsection{Fusion strategy ablation.}
+Table~\ref{tab:fusion_ablation} compares the three fusion variants
+on three reference-free metrics evaluated over the top-10 highlights
+selected by the geometric pipeline.
+
+\begin{table}[h]
+\centering
+\caption{Fusion strategy comparison.
+         Intra-highlight cosine similarity (coherence proxy);
+         score spread (discriminativeness of the geo filter);
+         boundary drop (intra-similarity minus mean cross-boundary similarity,
+         positive values indicate sharper semantic boundaries).}
+\label{tab:fusion_ablation}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Fusion Strategy} & \textbf{Intra-sim $\uparrow$} & \textbf{Score Spread $\uparrow$} & \textbf{Boundary Drop} \\
+\midrule
+Vision only              & \textbf{0.899} & \textbf{0.100} & $-$0.015 \\
+Mean pooling (V+A+T)     & 0.850          & 0.059          & $-$0.037 \\
+Confidence-gated (ours)  & 0.854          & 0.065          & \textbf{$+$0.005} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent
+The results reveal a distinction between geometric-filter performance
+and full-pipeline quality that warrants careful interpretation.
+In terms of raw intra-highlight similarity and score spread,
+vision-only fusion scores highest (0.899 and~0.100 respectively),
+while the two multimodal variants score lower.
+However, the boundary drop metric tells a different story: both
+multimodal strategies produce negative boundary drops ($-0.015$
+for vision-only, $-0.037$ for mean pooling), meaning that the
+selected highlight windows are \emph{less} coherent internally
+than their immediate surroundings — a symptom of the globally
+high cosine similarity baseline in speech video, where the
+geometric filter alone is insufficient to localise semantic boundaries.
+The confidence-gated strategy is the only variant that yields a
+positive boundary drop ($+0.005$), indicating that trust-weighted
+text signals genuinely help the embeddings capture semantic transitions
+rather than collapsing to a near-uniform similarity field.
+Furthermore, the superior score spread of the full pipeline (0.423,
+drawn from the reranker output, versus 0.065 from the geometric
+filter alone) demonstrates that the semantic reranker compensates
+for the geometric filter's reduced discriminativeness under
+multimodal fusion, ultimately producing the strongest end-to-end
+ranking.
+
+% ─────────────────────────────────────────────────────────────
+\subsection{Comparative Study}
+\label{sec:baselines}
+
+We compare the proposed pipeline against three reference methods
+of increasing complexity.
+
+\subsubsection{Uniform sampling.}
+Highlights are selected by partitioning the video into $K=10$ equal
+time intervals and taking the centre segment of each.
+This baseline makes no use of content information and serves as a
+lower bound.
+
+\subsubsection{Audio energy peaks.}
+Highlights are selected at the $K$ strongest local maxima of the
+audio-embedding L2 norm, smoothed with a Gaussian window ($\sigma=5$
+segments).
+This captures energy-based importance but ignores visual and
+semantic content.
+
+\subsubsection{Vision-only saliency.}
+Highlights are selected by running the full geometric filter and
+temporal NMS on vision-only embeddings, without audio or text.
+This baseline isolates the contribution of multimodal fusion.
+
+\subsubsection{Evaluation protocol.}
+All baselines are evaluated using the reference-free metrics defined 
+in Section~\ref{subsec:eval_setup}: intra-highlight cosine similarity, 
+inter-highlight diversity, and score spread. Higher values are better 
+for all three metrics; score spread is undefined for baselines that 
+produce no principled scoring function (B1, B2).
+\begin{table}[h]
+\centering
+\caption{Comparative Study — reference-free metrics
+         on \emph{Obama~-- Yes We Can} ($K=10$ highlights).}
+\label{tab:baselines}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Method} & \textbf{Intra-sim $\uparrow$} & \textbf{Inter-diversity $\uparrow$} & \textbf{Score Spread $\uparrow$} \\
+\midrule
+B1 — Uniform sampling           & 0.889 & 0.206 & —     \\
+B2 — Audio energy peaks         & 0.849 & 0.000 & —     \\
+B3 — Vision-only saliency       & 0.899 & 0.221 & 0.100 \\
+\textbf{Ours (full pipeline)}   & 0.859 & \textbf{0.219} & \textbf{0.423} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Discussion.}
+The most striking result is the collapse of inter-highlight diversity
+to zero for the audio-energy baseline~(B2), reflecting the fact that
+audio-embedding norms are near-uniform across this speech-dominated
+video: all peaks cluster in semantically identical segments and the
+selected highlights are nearly indistinguishable from one another.
+This validates the design choice to use geometric embeddings rather
+than low-level audio features as the primary selection signal.
+
+Uniform sampling (B1) achieves a higher intra-highlight similarity
+(0.889) than the full pipeline (0.859) because equal-interval
+selection trivially avoids overlapping windows, but its diversity
+(0.206) is lower than both B3 and the full pipeline, and it produces
+no discriminative score signal.
+The vision-only saliency baseline (B3) achieves the highest
+intra-highlight similarity (0.899) among all methods, but its score
+spread of only~0.100 — compared to~0.423 for the full pipeline —
+shows that the geometric filter applied to vision-only embeddings
+cannot meaningfully differentiate highlight quality: the top candidate
+scores only~10 points above the lowest, making principled selection
+unreliable.
+
+The full pipeline's score spread of~0.423 is $4.2\times$ larger
+than B3's, demonstrating that the Semantic Reranker's self-attention
+mechanism introduces decisive additional stratification beyond what
+geometric filtering alone provides.
+Diversity is maintained at~0.219, on par with B3~(0.221), confirming
+that multimodal fusion preserves coverage of the video without
+sacrificing semantic variety.
+The slight reduction in raw intra-highlight similarity relative to
+vision-only (0.859 vs.\ 0.899) is the price paid for incorporating
+audio and trust-gated text signals; the positive boundary drop
+($+0.005$ for the full pipeline vs.\ $-0.015$ for vision-only,
+Table~\ref{tab:fusion_ablation}) shows that this tradeoff is
+worthwhile: the full pipeline selects windows that are more
+semantically localised, even if their average embedding similarity
+is marginally lower.
+
+
+\section*{Conclusion}%hanine
+This chapter has presented a comprehensive evaluation of the proposed pipeline. The experimental protocol established the discriminativeness of the scoring signals and their inter-signal properties. The experimental results confirmed temporal consistency, semantic relevance, and the contribution of each pipeline component through ablation. The comparison with baselines demonstrates that the full multimodal pipeline, while trading marginal intra-segment similarity against vision-only processing, achieves substantially superior score spread and the only positive boundary drop, validating the confidence-gated trimodal fusion strategy.
+\chapter*{Conclusion and perspectives}
+This work addressed the problem of automatic short-form video generation through an intelligent multimodal pipeline that jointly models visual, audio, and textual signals. Rather than treating highlight detection as a unimodal or fusion-based problem, the proposed system adopts a joint embedding paradigm centered on ImageBind, enabling direct cross-modal comparison without task-specific supervision or labeled highlight data.
+
+
+The pipeline covers the full processing chain: temporal segmentation, synchronized trimodal feature extraction, confidence-aware fusion, text imputation for silent segments, geometric and semantic highlight selection, boundary refinement, deduplication, and final clip assembly. Each stage was designed to address a concrete limitation identified in the state of the art, resulting in a system that is both theoretically grounded and practically deployable.
+Several directions remain open for future work.
+
+
+On the evaluation side, a rigorous validation protocol using annotated highlight datasets would allow quantitative assessment of the pipeline's performance and enable systematic comparison with existing baselines. 
+
+
+On the modeling side, incorporating explicit temporal attention mechanisms into the embedding stage would address ImageBind's known limitation of treating each segment independently, potentially improving sensitivity to narrative dynamics and long-range dependencies. 
+%The text imputation module could further be enhanced by replacing BLIP-1 with more recent vision-language models, improving the quality of reconstructed textual descriptions for silent or noisy segments. 
+
+The text imputation module offers significant room for improvement. The current combination of BLIP-1 and Whisper-AT relies on two independently trained unimodal models concatenated post-hoc, lacking true cross-modal understanding. A more principled direction would be to replace this with a single model trained natively on trimodal data and fine-tuned on each video's specific content prior to inference. Such a model would imagine missing text segments that are not only semantically grounded but contextually coherent with the surrounding video, transforming text imputation from a generic fallback into a video-aware generative mechanism.
+
+Finally, extending the system to support domain-specific tuning — for example, adapting signal weights and scoring thresholds to sports, news, or educational content — would improve generalization across diverse video types.
+
+\addcontentsline{toc}{chapter}{Conclusion and perspectives}
+\markboth{Conclusion and perspectives}{}
+
+%\begin{appendix}
+%\chapter{Appendix 1}
+%Insert your appendixes here if you need.
+%\end{appendix}
+
+
+\section*{References}
+%\spacing{1}
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

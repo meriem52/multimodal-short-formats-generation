@@ -1,0 +1,54 @@
+This is BibTeX, Version 0.99e
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: Report.aux
+Reallocating 'name_of_file' (item size: 1) to 9 items.
+The style file: plainnat.bst
+Reallocating 'name_of_file' (item size: 1) to 11 items.
+Database file #1: references.bib
+Warning--empty journal in alayrac2022flamingo
+Warning--empty journal in baltruvsaitis2019multimodal
+Warning--empty journal in liu2024multimodalfusion
+Warning--empty journal in liu2024llava
+Warning--empty journal in radford2021cliplearningtransferablevisualmodels
+You've used 19 entries,
+            2773 wiz_defined-function locations,
+            690 strings with 8787 characters,
+and the built_in function-call counts, 9465 in all, are:
+= -- 796
+> -- 688
+< -- 8
++ -- 232
+- -- 213
+* -- 756
+:= -- 1471
+add.period$ -- 71
+call.type$ -- 19
+change.case$ -- 126
+chr.to.int$ -- 19
+cite$ -- 43
+duplicate$ -- 408
+empty$ -- 709
+format.name$ -- 234
+if$ -- 1979
+int.to.chr$ -- 1
+int.to.str$ -- 1
+missing$ -- 13
+newline$ -- 116
+num.names$ -- 76
+pop$ -- 298
+preamble$ -- 1
+purify$ -- 107
+quote$ -- 0
+skip$ -- 345
+stack$ -- 0
+substring$ -- 142
+swap$ -- 50
+text.length$ -- 3
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 209
+warning$ -- 5
+while$ -- 66
+width$ -- 0
+write$ -- 260
+(There were 5 warnings)
