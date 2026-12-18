@@ -1,0 +1,6 @@
+# Runtime dependencies of the web app (container image).
+# The heavy research stack (torch, ImageBind, Whisper...) lives in the notebooks.
+gradio==6.34.0
+fastapi==0.168.3
+uvicorn[standard]==0.58.0
+prometheus-client==0.27.0

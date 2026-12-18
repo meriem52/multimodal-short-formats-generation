@@ -1,0 +1,36 @@
+# Local stack: app + Prometheus + Grafana
+#   docker compose up --build
+#   App:        http://localhost:7860
+#   Prometheus: http://localhost:9090
+#   Grafana:    http://localhost:3000  (anonymous viewer)
+services:
+  app:
+    build:
+      context: .
+      args:
+        APP_VERSION: local
+    image: ghcr.io/meriem52/multimodal-short-formats-generation:local
+    ports: ["7860:7860"]
+    volumes: ["shorts:/data/shorts"]
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    volumes:
+      - ./deploy/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports: ["9090:9090"]
+    depends_on: [app]
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./deploy/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["3000:3000"]
+    depends_on: [prometheus]
+
+volumes:
+  shorts: {}

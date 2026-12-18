@@ -1,0 +1,44 @@
+replicaCount: 2
+
+image:
+  repository: ghcr.io/meriem52/multimodal-short-formats-generation
+  tag: ""            # defaults to .Chart.AppVersion
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 7860
+
+ingress:
+  enabled: false
+  className: nginx
+  host: shorts.example.com
+  tls: false
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "512m"   # video uploads
+    nginx.ingress.kubernetes.io/affinity: cookie          # Gradio sessions are sticky
+
+resources:
+  requests: {cpu: 250m, memory: 512Mi}
+  limits: {cpu: "2", memory: 2Gi}
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+
+persistence:
+  enabled: false
+  size: 10Gi
+  storageClassName: ""
+
+serviceMonitor:
+  enabled: false     # requires the Prometheus Operator CRDs
+  interval: 30s
+
+podDisruptionBudget:
+  minAvailable: 1
+
+env: {}

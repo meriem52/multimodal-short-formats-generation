@@ -1,0 +1,6 @@
+*
+!app/
+!scripts/__init__.py
+!scripts/interface.py
+!requirements/
+**/__pycache__

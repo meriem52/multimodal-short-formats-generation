@@ -1,0 +1,28 @@
+{
+  "title": "Smart Short Generator",
+  "uid": "smart-shorts",
+  "schemaVersion": 39,
+  "time": {"from": "now-1h", "to": "now"},
+  "refresh": "30s",
+  "panels": [
+    {
+      "type": "timeseries", "title": "Requests / s by path",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "sum by (path) (rate(shorts_http_requests_total[5m]))", "legendFormat": "{{path}}"}]
+    },
+    {
+      "type": "timeseries", "title": "p95 latency (s)",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "histogram_quantile(0.95, sum by (le, path) (rate(shorts_http_request_duration_seconds_bucket[5m])))", "legendFormat": "{{path}}"}]
+    },
+    {
+      "type": "stat", "title": "5xx error ratio",
+      "gridPos": {"x": 0, "y": 8, "w": 12, "h": 6},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"unit": "percentunit"}},
+      "targets": [{"expr": "sum(rate(shorts_http_requests_total{status=~\"5..\"}[5m])) / clamp_min(sum(rate(shorts_http_requests_total[5m])), 1e-9)"}]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+# GitOps: Argo CD keeps the cluster in sync with the Helm chart on main.
+#   kubectl apply -n argocd -f deploy/argocd/application.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: smart-short-generator
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/meriem52/multimodal-short-formats-generation.git
+    targetRevision: main
+    path: deploy/helm/smart-short-generator
+    helm:
+      valueFiles: [values.yaml]
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: shorts
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [CreateNamespace=true]

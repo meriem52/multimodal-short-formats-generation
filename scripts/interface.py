@@ -3,30 +3,42 @@ import subprocess
 
 import gradio as gr
 
+MAX_CLIPS = 5
+OUTPUT_DIR = os.getenv("SHORTS_OUTPUT_DIR", "custom_shorts")
+THEME = gr.themes.Soft(primary_hue="orange", secondary_hue="gray")
+
+# Simulated timestamps for the demo (the multimodal ranking replaces them).
+DUMMY_TIMESTAMPS = ["00:00:05", "00:00:25", "00:01:10", "00:01:50", "00:02:30"]
+
+
 def creative_ai_clipper(video_path, user_prompt, num_shorts, duration):
     if video_path is None or not user_prompt:
-        return [None] * 5
-    
+        return [None] * MAX_CLIPS
+
     num_shorts = int(num_shorts)
     duration = int(duration)
-    output_dir = "custom_shorts"
-    os.makedirs(output_dir, exist_ok=True)
-    
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+
     results = []
-    # Timestamps simulés pour le test
-    dummy_timestamps = ["00:00:05", "00:00:25", "00:01:10", "00:01:50", "00:02:30"]
-
-    for i in range(min(num_shorts, len(dummy_timestamps))):
-        out_file = os.path.join(output_dir, f"short_{i+1}.mp4")
-        start = dummy_timestamps[i]
-        cmd = f"ffmpeg -y -ss {start} -t {duration} -i {video_path} -c:v libx264 -c:a aac -loglevel quiet {out_file}"
-        subprocess.run(cmd, shell=True)
+    for i in range(min(num_shorts, len(DUMMY_TIMESTAMPS))):
+        out_file = os.path.join(OUTPUT_DIR, f"short_{i+1}.mp4")
+        cmd = [
+            "ffmpeg", "-y",
+            "-ss", DUMMY_TIMESTAMPS[i],
+            "-t", str(duration),
+            "-i", str(video_path),
+            "-c:v", "libx264", "-c:a", "aac",
+            "-loglevel", "quiet",
+            out_file,
+        ]
+        subprocess.run(cmd, check=False)
         results.append(out_file)
-    
-    return results + [None] * (5 - len(results))
 
-def launch_interface():
-    with gr.Blocks(theme=gr.themes.Soft(primary_hue="orange", secondary_hue="gray")) as demo:
+    return results + [None] * (MAX_CLIPS - len(results))
+
+
+def build_interface() -> gr.Blocks:
+    with gr.Blocks(title="Smart Short Generator") as demo:
         gr.HTML('<div style="text-align: center; padding: 20px; background-color: #2d2d2d; border-radius: 10px; margin-bottom: 20px;"><h1 style="color: #ff9800; margin-bottom: 0;">SMART SHORT GENERATOR</h1><p style="color: white;">Multimodal short-format workflow</p></div>')
 
         with gr.Row():
@@ -36,18 +48,14 @@ def launch_interface():
                 with gr.Group():
                     gr.Markdown("### Parameters")
                     duration_slider = gr.Slider(minimum=4, maximum=15, step=2, value=6, label="Duration (sec)")
-                    count_slider = gr.Slider(minimum=1, maximum=5, step=1, value=3, label="Number of clips")
+                    count_slider = gr.Slider(minimum=1, maximum=MAX_CLIPS, step=1, value=3, label="Number of clips")
 
             with gr.Column(scale=2):
                 gr.Markdown("### Extracted Results")
-                outputs = [gr.Video(label=f"Top {i+1}", interactive=False) for i in range(5)]
                 with gr.Row():
-                    outputs[0]
-                    outputs[1]
+                    outputs = [gr.Video(label=f"Top {i+1}", interactive=False) for i in range(2)]
                 with gr.Row():
-                    outputs[2]
-                    outputs[3]
-                    outputs[4]
+                    outputs += [gr.Video(label=f"Top {i+1}", interactive=False) for i in range(2, MAX_CLIPS)]
 
         with gr.Row(variant="panel"):
             with gr.Column(scale=4):
@@ -58,7 +66,19 @@ def launch_interface():
         generate_btn.click(
             fn=creative_ai_clipper,
             inputs=[video_input, user_instruction, count_slider, duration_slider],
-            outputs=outputs
+            outputs=outputs,
         )
+    return demo
 
-    demo.launch(share=True)
+
+def launch_interface():
+    build_interface().launch(
+        theme=THEME,
+        server_name=os.getenv("GRADIO_SERVER_NAME", "127.0.0.1"),
+        server_port=int(os.getenv("GRADIO_SERVER_PORT", "7860")),
+        share=os.getenv("GRADIO_SHARE", "false").lower() == "true",
+    )
+
+
+if __name__ == "__main__":
+    launch_interface()
