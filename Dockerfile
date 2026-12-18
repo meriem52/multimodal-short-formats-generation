@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # ---------- build stage: resolve deps with uv into a venv ----------
-FROM python:3.12-slim AS builder
+FROM python:3.15-slim AS builder
 COPY --from=ghcr.io/astral-sh/uv:0.9 /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
 WORKDIR /build
@@ -10,7 +10,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     VIRTUAL_ENV=/opt/venv uv pip install -r requirements.txt
 
 # ---------- runtime stage ----------
-FROM python:3.12-slim AS runtime
+FROM python:3.15-slim AS runtime
 ARG APP_VERSION=dev
 LABEL org.opencontainers.image.title="smart-short-generator" \
       org.opencontainers.image.description="Multimodal Shorts/Reels generator (Gradio + FastAPI)" \
